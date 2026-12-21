@@ -13,6 +13,7 @@ import {
 } from "../../../utilities/daggerheartLevelUp";
 import { patchCharacter } from "../../../utilities/patchCharacter";
 import { sendData } from "../../../utilities/sendData";
+import { pendingCardChoices } from "../../../utilities/daggerheartCardChoices";
 import { toast } from "../../../utilities/toasterSonner";
 import domainCardsData from "../../../daggerheart-config/domain-cards.json";
 import styles from "../../../routes/daggerheart/sheetScreens.module.css";
@@ -65,16 +66,22 @@ export const LevelUpModal = ({
 	const stepIndex = level - startLevel + 1;
 	const atMax = level >= 10;
 
-	// Keep the granted card and the "Extra Domain Card" advancement mutually
+	// Keep the granted card and any cards picked through advancements mutually
 	// exclusive so the same card can't be taken twice in one level.
-	const advCardName = selected["domain"]?.card?.name.toLowerCase();
-	const cardChoices = ctx.browseable.filter((c) => c.name.toLowerCase() !== advCardName);
-	const pickerCtx = { ...ctx, browseable: ctx.browseable.filter((c) => c.name.toLowerCase() !== newCard?.name.toLowerCase()) };
+	const advCardNames = Object.values(selected).map((c) => c.card?.name.toLowerCase());
+	// The level's card is taken after the advancements, so multiclassing this
+	// level already opens the new domain (up to half the level) for it.
+	const mcDomain = Object.values(selected).find((c) => c.id === "multiclass")?.multiclass?.domain;
+	const levelPool = mcDomain ? ctx.multiclassPool(mcDomain) : ctx.browseable;
+	const cardChoices = levelPool.filter((c) => !advCardNames.includes(c.name.toLowerCase()));
+	const cardValid = !!newCard && cardChoices.some((c) => c.name === newCard.name);
+	const notNewCard = (c: DomainCard) => c.name.toLowerCase() !== newCard?.name.toLowerCase();
+	const pickerCtx = { ...ctx, browseable: ctx.browseable.filter(notNewCard), multiclassPool: (d: string) => ctx.multiclassPool(d).filter(notNewCard) };
 
 	const totalCost = picksCost(ctx.options, Object.values(selected));
 	// The new domain card is required — unless no eligible card remains.
-	const cardOk = !!newCard || cardChoices.length === 0;
-	const canApply = totalCost === 2 && Object.values(selected).every((c) => choiceIsValid(c, ctx.experiences.length)) && cardOk && !atMax;
+	const cardOk = cardValid || cardChoices.length === 0;
+	const canApply = totalCost === 2 && Object.values(selected).every((c) => choiceIsValid(c, ctx)) && cardOk && !atMax;
 
 	const apply = async () => {
 		if (!canApply) return;
@@ -86,6 +93,9 @@ export const LevelUpModal = ({
 
 		if (newLevel >= target) {
 			toast({ style: "frame button-primary", message: `Advanced to Level ${newLevel}!` });
+			// Vitality / Master of the Craft ask for their choice on the Domains screen.
+			const pending = pendingCardChoices({ ...workingChar, ...patch } as DaggerheartCharacter);
+			if (pending.length) toast({ style: "frame button-primary", message: `${pending.map((c) => c.name).join(" and ")}: make your choice on the Domains screen.` });
 			onClose();
 			// Re-read fresh state across all tabs.
 			window.location.reload();
@@ -129,12 +139,12 @@ export const LevelUpModal = ({
 				{!atMax && (
 					<>
 						<span className={styles.sectionTitle}>New domain card (every level grants one)</span>
-						{cardChoices.length === 0 && !newCard ? (
+						{cardChoices.length === 0 && !cardValid ? (
 							<div className={styles.empty}>You already own every eligible card.</div>
 						) : (
 							<select
 								className="select"
-								value={newCard?.name ?? ""}
+								value={cardValid ? newCard!.name : ""}
 								onChange={(e) => setNewCard(cardChoices.find((c) => c.name === e.target.value) ?? null)}
 							>
 								<option value="">— select —</option>
@@ -143,7 +153,7 @@ export const LevelUpModal = ({
 								))}
 							</select>
 						)}
-						{newCard && <DomainCardView card={newCard} />}
+						{cardValid && <DomainCardView card={newCard!} />}
 
 						<span className={styles.sectionTitle}>Choose advancements worth 2 points ({totalCost}/2)</span>
 						<AdvancementPicker ctx={pickerCtx} selected={selected} onChange={setSelected} baseClass={character.characterProfile.class} />

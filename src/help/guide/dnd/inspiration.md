@@ -18,4 +18,3 @@ Each color is a one-shot boon. Exchange 3 regular gems to add one:
 
 Each card shows how many you hold, its effect, and its cost. Use **−** to spend one when you cash it in. If you don't have enough regular gems to exchange, the app will let you know.
 
-The banked count also appears in the **Resources** card on your Combat sheet.
