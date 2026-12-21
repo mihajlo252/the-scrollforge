@@ -1,3 +1,24 @@
+## 20-12-2026 · Spells, Speed and Daggerheart rules
+
+**Dungeons & Dragons**
+
+- **Ritual and Concentration** - mark a spell as a ritual or as needing concentration, and see both as tags in your spellbook before opening it
+- **Casting time** - now shown under each spell's name in the spellbook
+- **Type** - removed from spells, as the new tags make it unnecessary
+- **Temporary HP** - track it on the Combat tab. Damage takes it off first
+- **Resistances and immunities** - record damage resistances, immunities and vulnerabilities, plus condition and disease immunities, in the Senses & Defenses card
+- **Proficiencies and languages** - a new card on the Combat tab for armor, weapon and tool proficiencies and the languages your character speaks
+- **Speed** - the Combat tab now has walking, flying, swimming, climbing and burrowing speeds, plus hover, in place of the Resources card. Inspiration is still on its own tab
+
+**Daggerheart**
+
+- **School of Knowledge** - unlocking Specialization or Mastery now lets you choose the extra domain card it grants, both when leveling up and when creating a higher-level hero. If your wizard already unlocked either one, add the missing card from the Domains screen
+- **Multiclass** - now asks which subclass's Foundation card you take, and the new class's features and Foundation card appear on the Features screen, including any extra slots or card they grant. Your new domain's cards, up to half your level, can be chosen when leveling up and on the Domains screen. Multiclassing can be taken once and crosses out Upgraded Subclass Card in that tier. If your hero already multiclassed, choose their Foundation card on the Features screen
+- **Vitality and Master of the Craft** - taking either card now asks for its one-time choice on the Domains screen, applies it, and moves the card to your vault for good
+- **Creating a higher-level hero** - Advancements now come before Domain Cards, so multiclassing there lets you pick cards from the new domain
+- **Clank** - Purposeful Design's extra +1 to an Experience is now chosen when creating the hero
+- **Fortified Armor, Armorer and Bare Bones** - now counted in your Armor Score and damage thresholds while in your loadout
+
 ## 24-10-2026 · Account
 
 **Account**

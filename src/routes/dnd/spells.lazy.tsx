@@ -8,6 +8,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetTabs } from "../../sections/DnD/CharacterProfile/SheetTabs";
 import { calculateProficiencyBonus } from "../../utilities/calculateStats";
 import { queueCharacterSave } from "../../utilities/autosaveCharacter";
+import { isConcentration, isRitual } from "../../utilities/spells";
 import styles from "./sheetScreens.module.css";
 
 export const Route = createLazyFileRoute("/dnd/spells")({
@@ -28,7 +29,19 @@ const emptySpell = (): Spell => ({
 	level: 0,
 	school: "",
 	prepared: false,
+	ritual: false,
+	concentration: false,
 });
+
+const SpellTags = ({ spell, small }: { spell: Spell; small?: boolean }) => {
+	const size = small ? ` ${styles.spellTag}` : "";
+	return (
+		<>
+			{isRitual(spell) && <span className={`chip chip-arcane${size}`}>Ritual</span>}
+			{isConcentration(spell) && <span className={`chip chip-ember${size}`}>Concentration</span>}
+		</>
+	);
+};
 
 const patchCharacter = (state: any, patch: Partial<Character>) => {
 	localStorage.setItem("character", JSON.stringify({ state: { ...state, character: { ...state.character, ...patch } }, version: 1 }));
@@ -92,7 +105,8 @@ function Spells() {
 		setShowForm(true);
 	};
 	const openEdit = (i: number) => {
-		setForm({ ...emptySpell(), ...spells[i] });
+		const spell = spells[i];
+		setForm({ ...emptySpell(), ...spell, ritual: isRitual(spell), concentration: isConcentration(spell) });
 		setEditIndex(i);
 		setShowForm(true);
 	};
@@ -227,7 +241,10 @@ function Spells() {
 											/>
 											<span style={{ flex: 1, minWidth: 0 }}>
 												<span className={styles.spellItemName}>{s.name}</span>
-												<span className={styles.spellItemSchool}>{[s.school, s.type].filter(Boolean).join(" · ")}</span>
+												<span className={styles.spellItemSchool}>{[s.school, s.castingTime].filter(Boolean).join(" · ")}</span>
+											</span>
+											<span className={styles.spellItemTags}>
+												<SpellTags spell={s} small />
 											</span>
 										</button>
 									))}
@@ -249,6 +266,7 @@ function Spells() {
 									<div className={styles.spellTitleRow}>
 										<h2 className={styles.spellTitle}>{sel.name}</h2>
 										{sel.prepared && <span className="chip chip-gold">Prepared</span>}
+										<SpellTags spell={sel} />
 									</div>
 									<div className={styles.spellSub}>
 										{(sel.level ?? 0) === 0 ? "Cantrip" : `${ORDINAL(sel.level ?? 0)}-level`} {sel.school?.toLowerCase()}
@@ -352,7 +370,6 @@ function Spells() {
 								onChange={(e) => setField("school", e.target.value)}
 							/>
 						</div>
-						<input className="input" placeholder="Type" value={form.type} onChange={(e) => setField("type", e.target.value)} />
 						<div className={styles.formRow}>
 							<input
 								className="input"
@@ -383,9 +400,22 @@ function Spells() {
 							value={form.description}
 							onChange={(e) => setField("description", e.target.value)}
 						/>
-						<label className={styles.checkRow}>
-							<input type="checkbox" checked={!!form.prepared} onChange={(e) => setField("prepared", e.target.checked)} /> Prepared
-						</label>
+						<div className={styles.checkGroup}>
+							<label className={styles.checkRow}>
+								<input type="checkbox" checked={!!form.prepared} onChange={(e) => setField("prepared", e.target.checked)} /> Prepared
+							</label>
+							<label className={styles.checkRow}>
+								<input type="checkbox" checked={!!form.ritual} onChange={(e) => setField("ritual", e.target.checked)} /> Ritual
+							</label>
+							<label className={styles.checkRow}>
+								<input
+									type="checkbox"
+									checked={!!form.concentration}
+									onChange={(e) => setField("concentration", e.target.checked)}
+								/>{" "}
+								Concentration
+							</label>
+						</div>
 						<div className={styles.formRow}>
 							<button type="submit" className="button button-accent stretch">
 								{editIndex === null ? "Add" : "Save"}

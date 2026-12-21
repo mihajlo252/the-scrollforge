@@ -1,12 +1,14 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
 import { Icon } from "../../components/Primitives";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetShell } from "../../sections/Daggerheart/CharacterProfile/SheetShell";
 import { DomainCardView } from "../../sections/Daggerheart/CharacterProfile/DomainCard";
-import { getDomains, groupCardsByLevel } from "../../utilities/daggerheart";
+import { CardChoicePrompt } from "../../sections/Daggerheart/CharacterProfile/CardChoicePrompt";
+import { isVaultLocked } from "../../utilities/daggerheartCardChoices";
+import { eligibleCards, groupCardsByLevel, heroDomains } from "../../utilities/daggerheart";
 import { patchCharacter } from "../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../utilities/autosaveCharacter";
 import { toast } from "../../utilities/toasterSonner";
@@ -22,7 +24,8 @@ const CATALOG = domainCardsData as DomainCard[];
 const emptyCard = (domain: string): DomainCard => ({ name: "", domain, level: 1, type: "Ability", recall: 0, text: "" });
 
 function DomainsBody({ character, state }: { character: DaggerheartCharacter; state: any }) {
-  const classDomains = getDomains(character.characterProfile.class);
+  // Includes a multiclass domain, whose cards only go up to half the level.
+  const classDomains = heroDomains(character);
   const level = character.characterProfile.level || 1;
   const [cards, setCards] = useState<DHDomainCards>(character.dhDomainCards ?? { loadout: [], vault: [] });
   const [filter, setFilter] = useState<string>("all");
@@ -55,14 +58,8 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
   const remove = (card: DomainCard, from: "loadout" | "vault") =>
     persist({ ...cards, [from]: cards[from].filter((c) => c !== card) });
 
-  const ownedNames = useMemo(
-    () => new Set([...cards.loadout, ...cards.vault].map((c) => c.name.toLowerCase())),
-    [cards],
-  );
   // Only cards from the character's domains, at or below their level, not already owned.
-  const browseable = CATALOG.filter(
-    (c) => c.level <= level && classDomains.some((d) => d.toUpperCase() === c.domain.toUpperCase()) && !ownedNames.has(c.name.toLowerCase()),
-  ).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+  const browseable = eligibleCards({ ...character, dhDomainCards: cards }, CATALOG, level).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 
   const addCard = (card: DomainCard) => {
     const toLoad = !loadoutFull;
@@ -82,6 +79,8 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
 
   return (
     <>
+      <CardChoicePrompt character={character} state={state} />
+
       <Frame classes="card">
         <div className="card-hdr">
           <div className="card-title">Domain Cards</div>
@@ -150,9 +149,13 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
                   <div className={styles.cardGrid}>
                     {cards.map((card, i) => (
                       <DomainCardView key={`v-${lvl}-${card.name}-${i}`} card={card}>
-                        <button className="button button-ghost short" type="button" onClick={() => toLoadout(card)} disabled={loadoutFull}>
-                          <Icon name="fwd" size={12} /> Loadout
-                        </button>
+                        {isVaultLocked(character, card) ? (
+                          <span className="chip">In vault for good</span>
+                        ) : (
+                          <button className="button button-ghost short" type="button" onClick={() => toLoadout(card)} disabled={loadoutFull}>
+                            <Icon name="fwd" size={12} /> Loadout
+                          </button>
+                        )}
                         <ConfirmButton className="sf-icon-btn" aria-label="Remove" title="Remove card?" message={`Remove "${card.name}" from your vault? This can't be undone.`} onConfirm={() => remove(card, "vault")}>
                           <Icon name="trash" size={13} />
                         </ConfirmButton>

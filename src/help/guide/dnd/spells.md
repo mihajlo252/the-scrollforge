@@ -16,11 +16,11 @@ The slot rail shows your slots per level as filled/empty dots.
 
 ## Spellbook & details
 
-Spells are grouped by level (cantrips first). Prepared spells show a brighter marker. Select a spell to see its **range, casting time, duration, components,** and description on the right.
+Spells are grouped by level (cantrips first). Prepared spells show a brighter marker. Each spell lists its **school** and **casting time**, and **Ritual** and **Concentration** tags show at a glance how it works. Select a spell to see its **range, casting time, duration, components,** and description on the right.
 
 - **Cast a spell** — for leveled spells, the **Cast at** buttons expend one slot at the level you choose.
 - **Edit / Delete** — from the detail panel.
 
 ## Adding a spell
 
-**Add Spell** opens a form for the name, level, school, type, casting time, range, duration, components, and description, plus a **Prepared** checkbox.
+**Add Spell** opens a form for the name, level, school, casting time, range, duration, components, and description, plus **Prepared**, **Ritual** and **Concentration** checkboxes.

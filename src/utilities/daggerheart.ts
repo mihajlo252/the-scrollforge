@@ -89,6 +89,52 @@ export const getDomains = (className?: string): string[] => getClass(className)?
 /** Spellcast trait from the subclass (martial subclasses return undefined). */
 export const getSpellcastTrait = (subclassName?: string): string | undefined => getSubclass(subclassName)?.spellcastTrait;
 
+/** The class, domain and foundation subclass a hero took by multiclassing. */
+export const multiclassOf = (character: DaggerheartCharacter) => {
+	const mc = character.dhAdvancements?.multiclass;
+	if (!mc?.class) return undefined;
+	return { ...mc, cls: getClass(mc.class), subclass: getSubclass(mc.subclass) };
+};
+
+/** Spellcast traits the hero can roll with: their subclass's, plus a multiclass
+ *  foundation's when it names another one (the player picks per roll). */
+export const spellcastTraits = (character: DaggerheartCharacter): string[] => {
+	const traits = [getSpellcastTrait(character.characterProfile.subclass), multiclassOf(character)?.subclass?.spellcastTrait];
+	return traits.filter((t, i): t is string => !!t && traits.findIndex((x) => eq(x, t)) === i);
+};
+
+/** Every domain the hero can take cards from: their class's two, plus a multiclass domain. */
+export const heroDomains = (character: DaggerheartCharacter): string[] => {
+	const own = getDomains(character.characterProfile.class);
+	const mc = character.dhAdvancements?.multiclass?.domain;
+	return mc && !own.some((d) => eq(d, mc)) ? [...own, mc] : own;
+};
+
+/** Domain cards whose "when you choose this card" effect needs a one-time
+ *  choice: Vitality (two of Stress slot / Hit Point slot / +2 thresholds) and
+ *  Master of the Craft (+2 to two Experiences or +3 to one). Matched on the
+ *  card text, so copies saved on older characters work too. */
+export type CardChoiceKind = "vitality" | "craft";
+export const cardChoiceKind = (card: DomainCard): CardChoiceKind | undefined => {
+	if (/permanently gain two of the following benefits/i.test(card.text ?? "")) return "vitality";
+	if (/permanent \+2 bonus to two of your experiences/i.test(card.text ?? "")) return "craft";
+	return undefined;
+};
+
+/** Domain cards the hero may take at `level`, minus those they already own:
+ *  their class's domains up to `level`, and a multiclass domain only up to half
+ *  of it, rounded up (the multiclassing rule). */
+export const eligibleCards = (character: DaggerheartCharacter, catalog: DomainCard[], level: number): DomainCard[] => {
+	const own = getDomains(character.characterProfile.class);
+	const mc = character.dhAdvancements?.multiclass?.domain;
+	const owned = new Set([...(character.dhDomainCards?.loadout ?? []), ...(character.dhDomainCards?.vault ?? [])].map((c) => c.name.toLowerCase()));
+	return catalog.filter((c) => {
+		if (owned.has(c.name.toLowerCase())) return false;
+		if (own.some((d) => eq(d, c.domain))) return c.level <= level;
+		return !!mc && eq(mc, c.domain) && c.level <= Math.ceil(level / 2);
+	});
+};
+
 /** Daggerheart tiers: lvl 1 = T1, 2-4 = T2, 5-7 = T3, 8-10 = T4. */
 export const tierForLevel = (level: number): number => {
 	if (level >= 8) return 4;
@@ -123,25 +169,39 @@ export interface CreationBonuses {
 	domainCards: number;
 }
 
+/** Whether a feature hands out an extra domain card (School of Knowledge). */
+export const grantsDomainCard = (feature: Feature): boolean => /additional domain card/i.test(flattenDescription(feature.description));
+
 /** Flat creation-time grants parsed from the feature text of the hero's
  *  ancestry, community, class, and subclass FOUNDATION (the only subclass tier
  *  active at creation) — e.g. Human's extra Stress slot, Giant's extra Hit
  *  Point slot, Simiah's permanent +1 Evasion, School of Knowledge's extra
  *  domain card. Parsing the config text keeps homebrew entries working. */
-export const creationBonuses = (identity: { class?: string; subclass?: string; ancestry?: string; community?: string }): CreationBonuses => {
-	const features: Feature[] = [
+export const creationBonuses = (identity: { class?: string; subclass?: string; ancestry?: string; community?: string }): CreationBonuses =>
+	featureBonuses([
 		...(getAncestry(identity.ancestry)?.features ?? []),
 		...(getCommunity(identity.community)?.features ?? []),
 		...(getClass(identity.class)?.classFeatures ?? []),
 		...(getSubclass(identity.subclass)?.foundation?.features ?? []),
-	];
+	]);
+
+/** A heritage feature that adds a permanent +1 to one chosen Experience at
+ *  creation (Clank's "Purposeful Design"). */
+export const experienceBoostFeature = (identity: { ancestry?: string; community?: string }): Feature | undefined =>
+	[...(getAncestry(identity.ancestry)?.features ?? []), ...(getCommunity(identity.community)?.features ?? [])].find((f) =>
+		/choose one of your experiences[^.]*\.?[^.]*permanent \+1 bonus to it/i.test(flattenDescription(f.description)),
+	);
+
+/** The slot, Evasion and card grants written in a set of features' text. Also
+ *  used when multiclassing adds another class's feature and foundation card. */
+export const featureBonuses = (features: Feature[]): CreationBonuses => {
 	const bonuses: CreationBonuses = { hp: 0, stress: 0, evasion: 0, domainCards: 0 };
 	features.forEach((f) => {
 		const text = flattenDescription(f.description);
 		if (/additional hit point slot/i.test(text)) bonuses.hp += 1;
 		if (/additional stress slot/i.test(text)) bonuses.stress += 1;
 		if (/permanent \+1 bonus to your evasion/i.test(text)) bonuses.evasion += 1;
-		if (/additional domain card/i.test(text)) bonuses.domainCards += 1;
+		if (grantsDomainCard(f)) bonuses.domainCards += 1;
 	});
 	return bonuses;
 };
@@ -298,12 +358,13 @@ export const subclassTiersActive = (character: DaggerheartCharacter): { foundati
 const resolveMod = (m: StatModifier | undefined, proficiency: number): number =>
 	m === undefined ? 0 : m === "proficiency" ? proficiency : m;
 
-/** Always-on stat bonuses from heritage & active subclass features (Galapa's
- *  Shell, Stalwart's threshold trio, etc.), declared via each feature's
- *  `modifiers` key. Applied at DISPLAY time on top of the stored base stats —
- *  like `gearModifiers`, never written back. Only thresholds and Evasion are
- *  handled here; slot/card grants bake into totals at creation instead (see
- *  `creationBonuses`), so nothing is double-counted. */
+/** Always-on stat bonuses from heritage, active subclass and multiclass
+ *  features (Galapa's Shell, Stalwart's threshold trio, etc., declared via each
+ *  feature's `modifiers` key), loadout domain cards (Fortified Armor, Armorer,
+ *  Bare Bones) and Vitality's threshold pick. Applied at DISPLAY time on top of
+ *  the stored base stats — like `gearModifiers`, never written back. Only
+ *  thresholds, Evasion and Armor Score are handled here; slot/card grants bake
+ *  into totals instead (see `featureBonuses`), so nothing is double-counted. */
 export const featureModifiers = (character: DaggerheartCharacter): GearModifiers => {
 	const mods = emptyGearMods();
 	const profile = character.characterProfile;
@@ -318,6 +379,9 @@ export const featureModifiers = (character: DaggerheartCharacter): GearModifiers
 		...(tiers.foundation ? sub?.foundation?.features ?? [] : []),
 		...(tiers.specialization ? sub?.specialization?.features ?? [] : []),
 		...(tiers.mastery ? sub?.mastery?.features ?? [] : []),
+		// Multiclassing adds the other class's feature and one foundation card.
+		...(multiclassOf(character)?.cls?.classFeatures ?? []),
+		...(multiclassOf(character)?.subclass?.foundation?.features ?? []),
 	];
 
 	features.forEach((f) => {
@@ -327,6 +391,39 @@ export const featureModifiers = (character: DaggerheartCharacter): GearModifiers
 		mods.thresholds.major += both + resolveMod(m.majorThreshold, proficiency);
 		mods.thresholds.severe += both + resolveMod(m.severeThreshold, proficiency);
 		mods.evasion += resolveMod(m.evasion, proficiency);
+	});
+	// Always-on domain cards, while in the loadout (vault cards are inactive).
+	const armored = !!character.dhArmor && (!!character.dhArmor.name?.trim() || (character.dhArmor.score ?? 0) > 0);
+	const tier = tierForLevel(profile?.level || 1);
+	(character.dhDomainCards?.loadout ?? []).forEach((card) => {
+		const text = card.text ?? "";
+		const withArmor = (stat: string) => text.match(new RegExp(`while you(?:'re| are) wearing armor, gain a \\+(\\d+) bonus to your ${stat}`, "i"));
+		const thresholds = withArmor("damage thresholds"); // Fortified Armor
+		const score = withArmor("armor score"); // Armorer
+		if (armored && thresholds) {
+			mods.thresholds.major += parseInt(thresholds[1]);
+			mods.thresholds.severe += parseInt(thresholds[1]);
+		}
+		if (armored && score) mods.armorScore += parseInt(score[1]);
+		// Bare Bones: unarmored, Armor Score is N + Strength and the tier's table
+		// replaces armor's base thresholds (the stored values then hold just the level).
+		const bare = text.match(/choose not to equip armor, you have a base armor score of (\d+) \+ your strength/i);
+		if (!armored && bare) {
+			mods.armorScore += parseInt(bare[1]) + (character.dhTraits?.Strength ?? 0);
+			const row = [...text.matchAll(/tier (\d+):\s*(\d+)\s*\/\s*(\d+)/gi)].find((m) => parseInt(m[1]) === tier);
+			if (row) {
+				mods.thresholds.major += parseInt(row[2]);
+				mods.thresholds.severe += parseInt(row[3]);
+			}
+		}
+	});
+	// Vitality's "+2 to damage thresholds" stays display-time like the bonuses
+	// above, because equipping armor rewrites the stored thresholds.
+	Object.values(character.dhAdvancements?.cardChoices ?? {}).forEach((picks) => {
+		if (picks.includes("thresholds")) {
+			mods.thresholds.major += 2;
+			mods.thresholds.severe += 2;
+		}
 	});
 	return mods;
 };

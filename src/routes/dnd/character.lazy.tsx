@@ -8,7 +8,8 @@ import { SheetTabs } from "../../sections/DnD/CharacterProfile/SheetTabs";
 import { SheetTopbar } from "../../sections/DnD/CharacterProfile/SheetTopbar";
 import { HPCard } from "../../sections/DnD/CharacterProfile/HPCard";
 import { AbilitiesCard } from "../../sections/DnD/CharacterProfile/AbilitiesCard";
-import { ResourcesCard } from "../../sections/DnD/CharacterProfile/ResourcesCard";
+import { SpeedsCard } from "../../sections/DnD/CharacterProfile/SpeedsCard";
+import { ProficienciesCard } from "../../sections/DnD/CharacterProfile/ProficienciesCard";
 import { SkillsCard } from "../../sections/DnD/CharacterProfile/SkillsCard";
 import { DefensesCard } from "../../sections/DnD/CharacterProfile/DefensesCard";
 import { DiceBoxComponent } from "../../sections/DiceBox";
@@ -39,12 +40,16 @@ function Character() {
       <section className={styles.row3}>
         <HPCard character={character} />
         <AbilitiesCard character={character} />
-        <ResourcesCard character={character} />
+        {/* Inspiration lives on its own tab, so this slot shows movement instead. */}
+        <SpeedsCard character={character} />
       </section>
 
       <section className={styles.row2}>
         <SkillsCard character={character} />
-        <DefensesCard character={character} />
+        <div className={styles.sideStack}>
+          <DefensesCard character={character} />
+          <ProficienciesCard character={character} />
+        </div>
       </section>
 
       <Popup closerFunc={setToggleNotes} toggle={toggleNotes}>

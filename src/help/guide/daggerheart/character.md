@@ -8,7 +8,7 @@ Your six traits — **Agility, Strength, Finesse, Instinct, Presence, Knowledge*
 
 ## Vitals card
 
-- **Evasion** and **Armor Score** (gear modifiers included), plus your **Proficiency**.
+- **Evasion** and **Armor Score** (gear, feature and loadout card bonuses included), plus your **Proficiency**. With two Spellcast traits from multiclassing, both are marked.
 - **Armor Slots** — click a box to spend a slot when you mark armor; click again to clear.
 - **Hit Points** — the HP track shows the **Minor / Major / Severe** damage bands with your threshold values between them. When you take damage, click boxes to mark HP: below Major marks 1, Major–Severe marks 2, at/above Severe marks 3, and a hit of at least **double** your Severe threshold marks 4.
 - **Stress** — click boxes to mark and clear stress.

@@ -1,7 +1,7 @@
 import { supabase } from "../supabase/supabase";
 import { toast } from "./toasterSonner";
 import { Capitalize } from "./capitalize";
-import { creationBonuses, getClass, getDomains } from "./daggerheart";
+import { creationBonuses, experienceBoostFeature, getClass, getDomains } from "./daggerheart";
 import { applyLevelUps, type AdvancementChoice } from "./daggerheartLevelUp";
 
 export interface ForgeDraft {
@@ -18,6 +18,8 @@ export interface ForgeDraft {
 	experiences: DHExperience[];
 	domainCards: DomainCard[];
 	connections: DHBioEntry[];
+	/** Index of the Experience that gets +1 from Clank's "Purposeful Design". */
+	boostedExperience?: number;
 	/** Per-level advancement picks (levels 2..level) for heroes forged above level 1. */
 	advancements?: Record<number, AdvancementChoice[]>;
 }
@@ -69,7 +71,10 @@ export const forgeBaseCharacter = (draft: ForgeDraft): DaggerheartCharacter => {
 		// Loadout holds up to 5 cards; any extras (from higher-level creation) start in the vault.
 		dhDomainCards: { loadout: draft.domainCards.slice(0, 5), vault: draft.domainCards.slice(5) },
 		dhVitals,
-		dhExperiences: draft.experiences,
+		// Purposeful Design's +1 is added here, so the wizard's Bonus field stays the base +2.
+		dhExperiences: draft.experiences.map((x, i) =>
+			experienceBoostFeature(draft) && i === draft.boostedExperience ? { ...x, bonus: x.bonus + 1 } : x,
+		),
 		dhWeapons: draft.weapons,
 		dhArmor: draft.armor,
 		dhInventory: (cls?.classItems ?? []).map((name) => ({ name, qty: 1, note: "" })),

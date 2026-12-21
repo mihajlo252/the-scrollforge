@@ -5,7 +5,12 @@ import { Popup } from "../../components/Popup/Popup";
 import { Icon } from "../../components/Primitives";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetShell } from "../../sections/Daggerheart/CharacterProfile/SheetShell";
-import { getAncestry, getClass, getCommunity, getSubclass, subclassTiersActive, flattenDescription, type Feature } from "../../utilities/daggerheart";
+import { getAncestry, getClass, getCommunity, getSubclass, grantsDomainCard, multiclassOf, subclassesForClass, subclassTiersActive, flattenDescription, type Feature } from "../../utilities/daggerheart";
+import { recordMulticlassFoundation } from "../../utilities/daggerheartLevelUp";
+import { sendData } from "../../utilities/sendData";
+import { toast } from "../../utilities/toasterSonner";
+import { useCharacterStore } from "../../zustand/stores";
+import { Capitalize } from "../../utilities/capitalize";
 import { patchCharacter } from "../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../utilities/autosaveCharacter";
 import styles from "./sheetScreens.module.css";
@@ -33,6 +38,22 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
   // Specialization/Mastery are active only once the "Upgraded Subclass Card"
   // advancement is taken (tiers 3/4) — not automatically at level 5/8.
   const tiers = subclassTiersActive(character);
+  const multiclass = multiclassOf(character);
+  const viewOnly = useCharacterStore((s) => s.viewOnly);
+
+  // Heroes who multiclassed before the Foundation card was asked for pick it here once.
+  const chooseFoundation = async (subclass: string) => {
+    if (!subclass) return;
+    const patch = recordMulticlassFoundation(character, subclass);
+    if (!(await sendData("characters", character.id, patch))) {
+      toast({ style: "frame button-primary", message: "Couldn't save your Foundation card. Please try again." });
+      return;
+    }
+    patchCharacter(state, patch);
+    const grant = getSubclass(subclass)?.foundation.features.find(grantsDomainCard);
+    toast({ style: "frame button-primary", message: grant ? `${grant.name}: add its extra domain card on the Domains screen.` : `${subclass} Foundation added.` });
+    window.location.reload();
+  };
 
   const [experiences, setExperiences] = useState<DHExperience[]>(character.dhExperiences ?? []);
   const [showForm, setShowForm] = useState(false);
@@ -113,6 +134,51 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
           </div>
         </div>
       </Frame>
+
+      {/* Multiclass: the other class's feature (not its Hope feature) and one foundation card */}
+      {multiclass && (
+        <Frame classes="card">
+          <div className="card-hdr">
+            <div className="card-title">Multiclass · {Capitalize(multiclass.class)}</div>
+            <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+              {[multiclass.domain && `Domain: ${Capitalize(multiclass.domain)}`, multiclass.subclass?.spellcastTrait && `Spellcast: ${multiclass.subclass.spellcastTrait}`]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </div>
+          <div className="card-body">
+            <div className={styles.section}>
+              <span className={styles.sectionTitle}>Class Features</span>
+              <div className={styles.featGrid}>
+                {(multiclass.cls?.classFeatures ?? []).map((f) => (
+                  <FeatureCard key={f.name} feature={f} />
+                ))}
+              </div>
+              {!multiclass.subclass && !viewOnly && (
+                <>
+                  <span className={styles.sectionTitle}>Foundation card</span>
+                  <select className="select" value="" onChange={(e) => chooseFoundation(e.target.value)}>
+                    <option value="">— choose the Foundation card you took —</option>
+                    {subclassesForClass(multiclass.class).map((s) => (
+                      <option key={s.id} value={s.name}>{s.name}</option>
+                    ))}
+                  </select>
+                </>
+              )}
+              {multiclass.subclass && (
+                <>
+                  <span className={styles.sectionTitle}>{multiclass.subclass.name} · Foundation</span>
+                  <div className={styles.featGrid}>
+                    {multiclass.subclass.foundation.features.map((f) => (
+                      <FeatureCard key={f.name} feature={f} />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </Frame>
+      )}
 
       {/* Heritage */}
       <Frame classes="card">
