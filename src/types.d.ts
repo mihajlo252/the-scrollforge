@@ -43,6 +43,8 @@ interface Spell {
     level?: number;
     school?: string;
     prepared?: boolean;
+    ritual?: boolean;
+    concentration?: boolean;
 }
 
 interface TraitItem {
@@ -140,6 +142,38 @@ interface Stats {
     inspiration: Inspiration;
     saveThrowsProficiency: { str: boolean; dex: boolean; con: boolean; int: boolean; wis: boolean; cha: boolean };
     skillProficiency: SkillProficiency;
+    /** Movement speeds in feet; a missing entry means the character has none. */
+    speeds?: Speeds;
+    /** Temporary hit points, lost before current HP. */
+    tempHP?: number;
+    /** Damage types and conditions the character resists, ignores or is weak to. */
+    defenses?: Defenses;
+    /** Armor, weapon and tool training, as the labels shown on the sheet. */
+    proficiencies?: Proficiencies;
+    languages?: string[];
+}
+
+interface Proficiencies {
+    armor?: string[];
+    weapons?: string[];
+    tools?: string[];
+}
+
+interface Defenses {
+    resistances?: string[];
+    immunities?: string[];
+    vulnerabilities?: string[];
+    conditionImmunities?: string[];
+}
+
+interface Speeds {
+    walk?: number;
+    fly?: number;
+    swim?: number;
+    climb?: number;
+    burrow?: number;
+    /** Can hover while flying. */
+    hover?: boolean;
 }
 
 interface Character {
@@ -259,7 +293,11 @@ interface DHAdvancements {
     markedTraits: string[];
     perLevel: Record<string, AdvancementPick[]>;
     subclassUnlocked: { specialization: boolean; mastery: boolean };
-    multiclass?: { class: string; domain: string };
+    /** `subclass` = the other class's subclass whose Foundation card was taken. */
+    multiclass?: { class: string; domain: string; subclass?: string };
+    /** One-time choices made for "when you choose this card" domain cards,
+     *  keyed by lowercase card name (e.g. Vitality → ["hp", "thresholds"]). */
+    cardChoices?: Record<string, string[]>;
 }
 
 interface DaggerheartCharacter {

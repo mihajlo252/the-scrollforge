@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "../../../components/Primitives";
 import { DomainCardView } from "../CharacterProfile/DomainCard";
 import { AdvancementPicker } from "../AdvancementPicker";
@@ -25,6 +25,8 @@ import {
 	tierForLevel,
 	flattenDescription,
 	groupCardsByLevel,
+	cardChoiceKind,
+	experienceBoostFeature,
 	creationBonuses,
 	TRAIT_NAMES,
 	type Feature,
@@ -32,7 +34,7 @@ import {
 import { Capitalize } from "../../../utilities/capitalize";
 import { getUserFromLocal } from "../../../utilities/getUserFromLocal";
 import { forgeBaseCharacter, submitDaggerheartCharacter, type ForgeDraft } from "../../../utilities/submitDaggerheartCharacter";
-import { advancementContext, choiceIsValid, commitLevelUp, picksCost, type AdvancementChoice } from "../../../utilities/daggerheartLevelUp";
+import { advancementContext, choiceIsValid, commitLevelUp, multiclassCardsFit, picksCost, type AdvancementChoice } from "../../../utilities/daggerheartLevelUp";
 import { toast } from "../../../utilities/toasterSonner";
 import domainCardsData from "../../../daggerheart-config/domain-cards.json";
 import styles from "./ForgeHero.module.css";
@@ -51,7 +53,8 @@ const BASE_STEPS: { id: string; label: string }[] = [
 	{ id: "domains", label: "Domain Cards" },
 	{ id: "connections", label: "Connections" },
 ];
-// Heroes forged above level 1 also pick their per-level advancements.
+// Heroes forged above level 1 also pick their per-level advancements, before
+// their domain cards, so a multiclass domain can be offered there.
 const ADV_STEP = { id: "advancements", label: "Advancements" };
 
 const BACKGROUND_PROMPTS = [
@@ -158,8 +161,9 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 	const communityCfg = getCommunity(draft.community);
 	const gearTier = tierForLevel(draft.level);
 	const bonuses = creationBonuses(draft);
+	const boostFeature = experienceBoostFeature(draft);
 
-	const steps = draft.level > 1 ? [...BASE_STEPS.slice(0, -1), ADV_STEP, BASE_STEPS[BASE_STEPS.length - 1]] : BASE_STEPS;
+	const steps = draft.level > 1 ? BASE_STEPS.flatMap((s) => (s.id === "domains" ? [ADV_STEP, s] : [s])) : BASE_STEPS;
 
 	const chooseClass = (name: string) => {
 		set({ class: name, subclass: firstSubclass(name), domainCards: [] });
@@ -182,7 +186,7 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 			const ctx = advancementContext(char, CATALOG);
 			const picks = Object.values(advPicks[lvl] ?? {});
 			const cost = picksCost(ctx.options, picks);
-			const complete = cost === 2 && picks.every((c) => choiceIsValid(c, ctx.experiences.length));
+			const complete = cost === 2 && picks.every((c) => choiceIsValid(c, ctx));
 			states.push({ lvl, ctx, cost, complete, locked });
 			if (complete) char = { ...char, ...commitLevelUp(char, picks).patch };
 			else locked = true;
@@ -235,17 +239,66 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 	// and features like School of Knowledge's "Prepared" add one more.
 	const maxCards = draft.level + 1 + bonuses.domainCards;
 
+	// Multiclassing (chosen in Advancements, which comes first) opens its domain
+	// here: cards up to half the hero's level, rounded up, and only one per level
+	// from the multiclass level on, since each level grants a single card.
+	const multiclassPick = useMemo(() => {
+		for (const [lvl, picks] of Object.entries(advPicks)) {
+			const mc = Object.values(picks).find((c) => c.id === "multiclass")?.multiclass;
+			if (mc?.class && mc.domain) return { level: parseInt(lvl), domain: mc.domain };
+		}
+		return undefined;
+	}, [advPicks]);
+	const isOwnDomain = (card: DomainCard) => classDomains.some((d) => d.toUpperCase() === card.domain.toUpperCase());
+	const isMulticlassCard = (card: DomainCard) => !isOwnDomain(card) && card.domain.toUpperCase() === multiclassPick?.domain.toUpperCase();
+	const multiclassMaxLevel = Math.ceil(draft.level / 2);
+	const multiclassCap = multiclassPick ? draft.level - multiclassPick.level + 1 : 0;
+	const multiclassFits = (cards: DomainCard[]) => multiclassCardsFit(cards.filter(isMulticlassCard), multiclassPick?.level, draft.level);
+	// Cards taken through advancements (Extra Domain Card, subclass or foundation grants) can't be taken again here.
+	const advancementCardNames = useMemo(
+		() => Object.values(advPicks).flatMap((picks) => Object.values(picks).map((c) => c.card?.name)).filter((n): n is string => !!n),
+		[advPicks],
+	);
+	const cardAllowed = (card: DomainCard) =>
+		!advancementCardNames.includes(card.name) &&
+		((isOwnDomain(card) && card.level <= draft.level) || (isMulticlassCard(card) && card.level <= multiclassMaxLevel));
+	const domainCatalog = CATALOG.filter(cardAllowed);
+
+	// Changing advancements (dropping the multiclass, or taking a card there) can
+	// make earlier card picks invalid: drop those, oldest kept first.
+	useEffect(() => {
+		const kept: DomainCard[] = [];
+		draft.domainCards.forEach((c) => {
+			if (cardAllowed(c) && multiclassFits([...kept, c])) kept.push(c);
+		});
+		if (kept.length === draft.domainCards.length) return;
+		const dropped = draft.domainCards.filter((c) => !kept.includes(c)).map((c) => c.name);
+		set({ domainCards: kept });
+		toast({ style: "frame button-primary", message: `Removed ${dropped.join(", ")} from your domain cards: no longer available.` });
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [multiclassPick?.domain, multiclassPick?.level, multiclassCap, multiclassMaxLevel, advancementCardNames.join("|"), draft.class, draft.level]);
+
 	const toggleCard = (card: DomainCard) => {
 		const has = draft.domainCards.some((c) => c.name === card.name);
 		if (has) set({ domainCards: draft.domainCards.filter((c) => c.name !== card.name) });
-		else if (draft.domainCards.length < maxCards) set({ domainCards: [...draft.domainCards, card] });
-		else toast({ style: "frame button-primary", message: `Choose up to ${maxCards} domain cards.` });
+		else if (draft.domainCards.length >= maxCards) toast({ style: "frame button-primary", message: `Choose up to ${maxCards} domain cards.` });
+		else if (isMulticlassCard(card) && !multiclassFits([...draft.domainCards, card]))
+			toast({
+				style: "frame button-primary",
+				message: `You multiclassed at level ${multiclassPick!.level}: each level from then on adds one ${Capitalize(multiclassPick!.domain)} card of up to half that level, rounded up.`,
+			});
+		else set({ domainCards: [...draft.domainCards, card] });
 	};
 
 	const finish = async () => {
 		if (!draft.name.trim()) {
 			toast({ style: "frame button-primary", message: "Give your hero a name first." });
 			setStep(0);
+			return;
+		}
+		if (boostFeature && !draft.experiences[draft.boostedExperience ?? -1]) {
+			toast({ style: "frame button-primary", message: `${boostFeature.name}: choose the Experience that gets +1.` });
+			setStep(steps.findIndex((s) => s.id === "experiences"));
 			return;
 		}
 		const unfinished = advStates.find((s) => !s.complete);
@@ -260,6 +313,8 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 			const advancements = Object.fromEntries(advStates.map((s) => [s.lvl, Object.values(advPicks[s.lvl] ?? {})]));
 			await submitDaggerheartCharacter({ ...draft, advancements }, user.id);
 			toast({ style: "frame button-primary", message: `${draft.name} has been forged!` });
+			const pending = draft.domainCards.filter((c) => cardChoiceKind(c)).concat(advStates.flatMap((s) => Object.values(advPicks[s.lvl] ?? {}).map((p) => p.card).filter((c): c is DomainCard => !!c && !!cardChoiceKind(c))));
+			if (pending.length) toast({ style: "frame button-primary", message: `${pending.map((c) => c.name).join(" and ")}: make your choice on the Domains screen.` });
 			onCreated();
 		} catch {
 			// toast already shown by submit
@@ -616,6 +671,23 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 									</Field>
 								</div>
 							))}
+							{boostFeature && (
+								<Field label={`${boostFeature.name}: which Experience fits your purpose? (+1)`}>
+									<div className={sheetStyles.advSubPills}>
+										{draft.experiences.map((x, i) => (
+											<button
+												key={i}
+												type="button"
+												className="pill"
+												data-active={draft.boostedExperience === i ? "true" : undefined}
+												onClick={() => set({ boostedExperience: i })}
+											>
+												{x.name || `Experience ${i + 1}`} (+{x.bonus + (draft.boostedExperience === i ? 1 : 0)})
+											</button>
+										))}
+									</div>
+								</Field>
+							)}
 						</div>
 					</>
 				)}
@@ -628,12 +700,12 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 							<div className={styles.panelHint}>
 								Choose up to {maxCards} cards (level {draft.level} or lower) from your {cls?.name} domains (
 								{classDomains.map(Capitalize).join(" & ")}). Selected {draft.domainCards.length}/{maxCards}.
+								{multiclassPick &&
+									` Multiclassing adds ${Capitalize(multiclassPick.domain)}: up to ${multiclassCap} card${multiclassCap === 1 ? "" : "s"} of level ${multiclassMaxLevel} or lower.`}
 							</div>
 						</div>
 						<div className={styles.body}>
-							{groupCardsByLevel(
-								CATALOG.filter((c) => c.level <= draft.level && classDomains.some((d) => d.toUpperCase() === c.domain.toUpperCase())),
-							).map(([lvl, cards]) => (
+							{groupCardsByLevel(domainCatalog).map(([lvl, cards]) => (
 								<div key={lvl} className={styles.cardLevelGroup}>
 									<div className={styles.fieldLabel}>Level {lvl}</div>
 									{cards.map((card) => {

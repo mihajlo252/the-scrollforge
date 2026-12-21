@@ -551,6 +551,9 @@
 	border-color: #3a326a;
 	background: rgba(122, 107, 184, 0.15);
 }
+[data-theme="light"] .chip-arcane {
+	color: var(--accent);
+}
 
 /* ── Pill toggle (segmented filters, condition toggles, etc.) ── */
 .pill {

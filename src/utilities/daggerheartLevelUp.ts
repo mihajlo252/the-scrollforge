@@ -1,5 +1,5 @@
 import advancementsData from "../daggerheart-config/advancements.json";
-import { tierForLevel, defaultTraits, defaultVitals, getDomains, TRAIT_NAMES } from "./daggerheart";
+import { tierForLevel, defaultTraits, defaultVitals, getClass, getSubclass, grantsDomainCard, featureBonuses, eligibleCards, TRAIT_NAMES } from "./daggerheart";
 
 export interface AdvancementOption {
 	id: string;
@@ -15,7 +15,7 @@ export interface AdvancementChoice {
 	traits?: DHTraitName[];
 	experiences?: number[];
 	card?: DomainCard | null;
-	multiclass?: { class: string; domain: string };
+	multiclass?: { class: string; domain: string; subclass?: string };
 }
 
 const TABLE = advancementsData as Record<string, AdvancementOption[]>;
@@ -50,17 +50,79 @@ export const cumulativeSlots = (optionId: string, tier: number): number => {
 export const picksCost = (options: AdvancementOption[], picks: AdvancementChoice[]): number =>
 	picks.reduce((sum, c) => sum + (options.find((o) => o.id === c.id)?.cost ?? 1), 0);
 
-/** Whether a single pick has all the sub-choices it needs. */
-export const choiceIsValid = (c: AdvancementChoice, experienceCount: number): boolean => {
+/** The feature on the hero's NEXT subclass card (Specialization, then Mastery)
+ *  that grants an extra domain card, e.g. School of Knowledge's "Accomplished".
+ *  Undefined when that card grants none. */
+const nextSubclassCardGrant = (character: DaggerheartCharacter): string | undefined => {
+	const unlocked = character.dhAdvancements?.subclassUnlocked;
+	if (unlocked?.mastery) return undefined;
+	const subclass = getSubclass(character.characterProfile.subclass);
+	const next = unlocked?.specialization ? subclass?.mastery : subclass?.specialization;
+	return next?.features.find(grantsDomainCard)?.name;
+};
+
+/** Creation wizard: whether these multiclass-domain cards can all come from
+ *  the per-level cards of levels `multiclassLevel`..`heroLevel`, each of which
+ *  takes one card of up to half that level, rounded up. Matches the highest
+ *  cards to the highest caps. */
+export const multiclassCardsFit = (cards: DomainCard[], multiclassLevel: number | undefined, heroLevel: number): boolean => {
+	if (cards.length === 0) return true;
+	if (!multiclassLevel) return false;
+	const caps: number[] = [];
+	for (let l = heroLevel; l >= multiclassLevel; l--) caps.push(Math.ceil(l / 2));
+	const levels = cards.map((c) => c.level).sort((a, b) => b - a);
+	return levels.length <= caps.length && levels.every((lvl, i) => lvl <= caps[i]);
+};
+
+/** Whether a multiclass foundation card hands out a domain card (e.g. School of
+ *  Knowledge's "Prepared"), which the player then picks inside that option. */
+export const multiclassGrantsCard = (subclass?: string): boolean =>
+	!!getSubclass(subclass)?.foundation.features.some(grantsDomainCard);
+
+/** Add the slot and Evasion grants written on a multiclass's class features
+ *  and foundation card, as the hero's own were added at creation. */
+const addMulticlassBonuses = (vitals: DHVitals, mc: { class: string; subclass?: string }) => {
+	const bonus = featureBonuses([...(getClass(mc.class)?.classFeatures ?? []), ...(getSubclass(mc.subclass)?.foundation.features ?? [])]);
+	vitals.hp.total += bonus.hp;
+	vitals.hp.marked += bonus.hp;
+	vitals.stress.total += bonus.stress;
+	vitals.evasion += bonus.evasion;
+};
+
+/** For heroes who multiclassed before the foundation card was asked for:
+ *  record the one they took and add its bonuses. A card it grants is added by
+ *  hand on the Domains screen. */
+export const recordMulticlassFoundation = (character: DaggerheartCharacter, subclass: string): Partial<DaggerheartCharacter> => {
+	const mc = character.dhAdvancements?.multiclass;
+	if (!mc || mc.subclass || !character.dhAdvancements) return {};
+	const vitals: DHVitals = JSON.parse(JSON.stringify(character.dhVitals ?? defaultVitals(character.characterProfile.class, character.characterProfile.level || 1)));
+	addMulticlassBonuses(vitals, { class: mc.class, subclass });
+	return { dhVitals: vitals, dhAdvancements: { ...character.dhAdvancements, multiclass: { ...mc, subclass } } };
+};
+
+/** Whether a single pick has all the sub-choices it needs. A chosen card must
+ *  still be eligible: in the creation wizard the hero can change after it was
+ *  picked. */
+export const choiceIsValid = (c: AdvancementChoice, ctx: AdvancementContext): boolean => {
+	const experienceCount = ctx.experiences.length;
+	const cardOk = ctx.browseable.some((b) => b.name === c.card?.name);
 	switch (c.id) {
 		case "trait":
 			return (c.traits?.length ?? 0) === 2;
 		case "experience":
 			return (c.experiences?.length ?? 0) === Math.min(2, experienceCount) && experienceCount > 0;
 		case "domain":
-			return !!c.card;
-		case "multiclass":
-			return !!c.multiclass?.class && !!c.multiclass?.domain;
+			return cardOk;
+		case "subclass":
+			// No card to pick, or none left to pick from.
+			return !ctx.subclassCardGrant || ctx.browseable.length === 0 || cardOk;
+		case "multiclass": {
+			const mc = c.multiclass;
+			if (!mc?.class || !mc.domain || !mc.subclass) return false;
+			if (!multiclassGrantsCard(mc.subclass)) return true;
+			const pool = ctx.multiclassPool(mc.domain);
+			return pool.length === 0 || pool.some((b) => b.name === c.card?.name);
+		}
 		default:
 			return true;
 	}
@@ -75,6 +137,11 @@ export interface AdvancementContext {
 	availableTraits: DHTraitName[];
 	experiences: DHExperience[];
 	browseable: DomainCard[];
+	/** Name of the feature that makes the next subclass card also grant a domain card. */
+	subclassCardGrant?: string;
+	/** Cards a multiclass foundation's grant can take: `browseable` plus the
+	 *  chosen multiclass domain's cards up to half the new level, rounded up. */
+	multiclassPool: (domain: string) => DomainCard[];
 }
 
 /** Everything the advancement picker needs to advance `character` one level. */
@@ -85,11 +152,26 @@ export const advancementContext = (character: DaggerheartCharacter, catalog: Dom
 	const enteredTier = tier > tierForLevel(level);
 	// Entering a tier clears marked traits, so every trait is up for grabs again.
 	const marked = enteredTier ? [] : character.dhAdvancements?.markedTraits ?? [];
-	const classDomains = getDomains(character.characterProfile.class);
-	const owned = new Set([...(character.dhDomainCards?.loadout ?? []), ...(character.dhDomainCards?.vault ?? [])].map((c) => c.name.toLowerCase()));
 	// Once Mastery is unlocked (which requires Specialization first), there's no
 	// further subclass card to take, so drop that advancement option.
 	const mastered = character.dhAdvancements?.subclassUnlocked?.mastery ?? false;
+	const usage = cumulativeUsage(character.dhAdvancements);
+	const browseable = eligibleCards(character, catalog, newLevel);
+	// Multiclassing and "Upgraded Subclass Card" cross each other out within a
+	// tier, and multiclassing also uses up one subclass upgrade for good (the
+	// rules have you cross out an unused one) and can be taken only once.
+	const multiclassed = !!character.dhAdvancements?.multiclass?.class;
+	const takenThisTier = (id: string) =>
+		Object.entries(character.dhAdvancements?.perLevel ?? {}).some(
+			([lvl, picks]) => tierForLevel(parseInt(lvl)) === tier && (picks ?? []).some((p) => p.id === id),
+		);
+	const slotsFor = (id: string): number => {
+		const slots = cumulativeSlots(id, tier);
+		const used = usage[id] ?? 0;
+		if (id === "subclass") return takenThisTier("multiclass") ? used : slots - (multiclassed ? 1 : 0);
+		if (id === "multiclass") return multiclassed || takenThisTier("subclass") ? used : Math.min(slots, used + 1);
+		return slots;
+	};
 	return {
 		newLevel,
 		tier,
@@ -98,13 +180,14 @@ export const advancementContext = (character: DaggerheartCharacter, catalog: Dom
 		// so its effective cap here is the summed allotment up to the current tier.
 		options: tierOptions(tier)
 			.filter((o) => o.id !== "subclass" || !mastered)
-			.map((o) => ({ ...o, slots: cumulativeSlots(o.id, tier) })),
-		usage: cumulativeUsage(character.dhAdvancements),
+			.map((o) => ({ ...o, slots: slotsFor(o.id) })),
+		usage,
 		availableTraits: TRAIT_NAMES.filter((t) => !marked.includes(t)),
 		experiences: character.dhExperiences ?? [],
-		browseable: catalog.filter(
-			(c) => c.level <= newLevel && classDomains.some((d) => d.toUpperCase() === c.domain.toUpperCase()) && !owned.has(c.name.toLowerCase()),
-		),
+		browseable,
+		subclassCardGrant: nextSubclassCardGrant(character),
+		multiclassPool: (domain) =>
+			eligibleCards({ ...character, dhAdvancements: { ...character.dhAdvancements!, multiclass: { class: "-", domain } } }, catalog, newLevel),
 	};
 };
 
@@ -155,6 +238,9 @@ export const commitLevelUp = (character: DaggerheartCharacter, picks: Advancemen
 		multiclass: character.dhAdvancements?.multiclass,
 	};
 
+	// New cards go to the loadout until it's full (5), then the vault.
+	const addCard = (card: DomainCard) => (domainCards.loadout.length < 5 ? domainCards.loadout : domainCards.vault).push(card);
+
 	// Automatic: damage thresholds rise by 1 each level.
 	vitals.hp.major += 1;
 	vitals.hp.severe += 1;
@@ -190,10 +276,7 @@ export const commitLevelUp = (character: DaggerheartCharacter, picks: Advancemen
 				});
 				break;
 			case "domain":
-				if (pick.card) {
-					if (domainCards.loadout.length < 5) domainCards.loadout.push(pick.card);
-					else domainCards.vault.push(pick.card);
-				}
+				if (pick.card) addCard(pick.card);
 				break;
 			case "proficiency":
 				vitals.proficiency += 1;
@@ -204,17 +287,23 @@ export const commitLevelUp = (character: DaggerheartCharacter, picks: Advancemen
 				// is therefore picked up here in a later tier before Mastery.
 				if (!advancements.subclassUnlocked.specialization) advancements.subclassUnlocked.specialization = true;
 				else advancements.subclassUnlocked.mastery = true;
+				// Checked against the hero, not just the pick, so a card left over
+				// from another subclass in the creation wizard is never granted.
+				if (pick.card && nextSubclassCardGrant(character)) addCard(pick.card);
 				break;
-			case "multiclass":
-				if (pick.multiclass) advancements.multiclass = pick.multiclass;
+			case "multiclass": {
+				if (!pick.multiclass) break;
+				advancements.multiclass = pick.multiclass;
+				// The other class's feature and foundation card can grant slots,
+				// Evasion or a card, just like the hero's own did at creation.
+				addMulticlassBonuses(vitals, pick.multiclass);
+				if (pick.card && multiclassGrantsCard(pick.multiclass.subclass)) addCard(pick.card);
 				break;
+			}
 		}
 	});
 
-	if (newCard) {
-		if (domainCards.loadout.length < 5) domainCards.loadout.push(newCard);
-		else domainCards.vault.push(newCard);
-	}
+	if (newCard) addCard(newCard);
 
 	advancements.perLevel[String(newLevel)] = [
 		...picks.map((p) => ({

@@ -18,5 +18,22 @@ Use the domain pills to show cards from just one of your domains, or **All**.
 
 **Add Card** lets you either:
 
-- **Pick from the catalog** — cards from your class's domains at or below your current level that you don't already own. New cards go to your loadout if there's room, otherwise the vault.
+- **Pick from the catalog** — cards from your class's domains at or below your current level that you don't already own. If you've multiclassed, your extra domain's cards appear up to half your level, rounded up. New cards go to your loadout if there's room, otherwise the vault.
 - **Create a custom card** — enter a name, domain, level, recall cost, type (Ability / Spell / Grimoire), and text. Handy for homebrew.
+
+## Cards with a one-time choice
+
+**Vitality** and **Master of the Craft** ask for a choice when you take them. However you got the card, a prompt appears at the top of this tab:
+
+- **Vitality** — pick two of: one Stress slot, one Hit Point slot, or +2 to your damage thresholds.
+- **Master of the Craft** — +2 to two Experiences, or +3 to one.
+
+**Confirm** applies the bonus for good and moves the card to your vault, where it stays.
+
+## Cards that change your sheet
+
+While in your loadout, these cards are counted in your Vitals numbers:
+
+- **Fortified Armor** — +2 to damage thresholds while wearing armor.
+- **Armorer** — +1 Armor Score while wearing armor.
+- **Bare Bones** — with no armor equipped, Armor Score is 3 + your Strength, and the card's tier table replaces armor's base thresholds (your level is still added).

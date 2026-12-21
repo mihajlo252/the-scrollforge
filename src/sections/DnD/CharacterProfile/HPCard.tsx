@@ -20,22 +20,28 @@ export const HPCard = ({ character }: { character: Character }) => {
 	} = character;
 
 	const [hp, setHp] = useState<number>(currentHP);
+	// Temporary HP sits on top of current HP and is lost first when taking damage.
+	const [temp, setTemp] = useState<number>(character.stats.tempHP ?? 0);
 	const [max, setMax] = useState<number>(maxHP);
 	const [delta, setDelta] = useState("");
 	// Mirror the live HP so hold-to-repeat ticks compound off the freshest value
 	// even before React has committed the previous tick's render.
 	const hpRef = useRef(hp);
+	const tempRef = useRef(temp);
 	useEffect(() => {
 		hpRef.current = hp;
 	}, [hp]);
+	useEffect(() => {
+		tempRef.current = temp;
+	}, [temp]);
 	const [characterAC, setCharacterAC] = useState<number>(ac);
 	const [characterHitDice, setCharacterHitDice] = useState<string>(hitDice);
 	const [succ, setSucc] = useState(0);
 	const [fail, setFail] = useState(0);
 
-	const writeHP = (nextHp: number, nextMax: number) => {
+	const writeHP = (nextHp: number, nextMax: number, nextTemp: number = tempRef.current) => {
 		const { state } = JSON.parse(localStorage.getItem("character")!);
-		const stats = { ...state.character.stats, maxHP: nextMax };
+		const stats = { ...state.character.stats, maxHP: nextMax, tempHP: nextTemp };
 		patchCharacter(state, { currentHP: nextHp, stats });
 		queueCharacterSave(id, { currentHP: nextHp, stats });
 	};
@@ -44,11 +50,25 @@ export const HPCard = ({ character }: { character: Character }) => {
 		// Empty box = step by 1; a typed number is added/subtracted instead.
 		const amount = parseInt(delta) || 1;
 		const prev = hpRef.current;
-		const next = Math.max(0, Math.min(max, prev + sign * amount));
-		if (next === prev) return;
+		const prevTemp = tempRef.current;
+		// Damage comes off temporary HP first; healing never restores it.
+		const absorbed = sign < 0 ? Math.min(prevTemp, amount) : 0;
+		const nextTemp = prevTemp - absorbed;
+		const next = Math.max(0, Math.min(max, prev + sign * (amount - absorbed)));
+		if (next === prev && nextTemp === prevTemp) return;
 		hpRef.current = next;
+		tempRef.current = nextTemp;
 		setHp(next);
-		writeHP(next, max);
+		setTemp(nextTemp);
+		writeHP(next, max, nextTemp);
+	};
+
+	// Temporary HP doesn't stack: typing a value replaces what's there.
+	const changeTemp = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const nextTemp = Math.max(0, parseInt(e.target.value) || 0);
+		tempRef.current = nextTemp;
+		setTemp(nextTemp);
+		writeHP(hpRef.current, max, nextTemp);
 	};
 
 	// Press-and-hold to keep adjusting; delta clears once when the press ends.
@@ -95,6 +115,7 @@ export const HPCard = ({ character }: { character: Character }) => {
 							</span>
 							<span className={styles.hpMax}>/</span>
 							<input type="number" className={styles.hpMaxInput} value={max ?? 0} onChange={changeMax} aria-label="Max HP" />
+							{temp > 0 && <span className={styles.hpTemp}>+{temp} temp</span>}
 						</div>
 					</div>
 					<div className={styles.spacer} />
@@ -116,7 +137,7 @@ export const HPCard = ({ character }: { character: Character }) => {
 					</div>
 				</div>
 
-				<HPBar cur={hp} max={max} temp={0} />
+				<HPBar cur={hp} max={max} temp={temp} />
 
 				<div className={styles.minifields}>
 					<div className="sf-minifield">
@@ -139,6 +160,21 @@ export const HPCard = ({ character }: { character: Character }) => {
 							<span className="caps">Init</span>
 						</div>
 						<div className="sf-minifield-val">{calculateModifiers({ stat: dex })}</div>
+					</div>
+					<div className="sf-minifield">
+						<div className="sf-minifield-hd">
+							<Icon name="heart" size={11} />
+							<span className="caps">Temp HP</span>
+						</div>
+						<input
+							type="number"
+							min={0}
+							placeholder="0"
+							className="sf-minifield-val"
+							value={temp || ""}
+							onChange={changeTemp}
+							aria-label="Temporary HP"
+						/>
 					</div>
 					<div className="sf-minifield">
 						<div className="sf-minifield-hd">

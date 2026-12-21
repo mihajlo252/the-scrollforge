@@ -1,8 +1,9 @@
 import { Icon } from "../../components/Primitives";
 import { DomainCardView } from "./CharacterProfile/DomainCard";
-import { allClasses, getDomains } from "../../utilities/daggerheart";
+import { allClasses, getClass, getDomains, getSubclass, grantsDomainCard, subclassesForClass } from "../../utilities/daggerheart";
 import { Capitalize } from "../../utilities/capitalize";
 import {
+	multiclassGrantsCard,
 	picksCost,
 	type AdvancementChoice,
 	type AdvancementContext,
@@ -63,6 +64,30 @@ export const AdvancementPicker = ({
 		updateChoice(id, { experiences: nextExp });
 	};
 
+	/** Domain card chooser for one option, minus cards the other options took. */
+	const cardSelect = (id: string, label: string, pool: DomainCard[] = ctx.browseable) => {
+		const taken = Object.values(selected).map((c) => (c.id === id ? undefined : c.card?.name));
+		const cards = pool.filter((c) => !taken.includes(c.name));
+		const card = cards.find((c) => c.name === selected[id]?.card?.name);
+		return (
+			<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
+				<span className="caps" style={{ fontSize: 10 }}>{label}</span>
+				<select
+					className="select"
+					value={card?.name ?? ""}
+					onChange={(e) => updateChoice(id, { card: cards.find((c) => c.name === e.target.value) ?? null })}
+				>
+					<option value="">— select —</option>
+					{cards.map((c) => (
+						<option key={c.name} value={c.name}>{c.name} ({c.domain} Lv {c.level})</option>
+					))}
+				</select>
+				{/* Full card preview so the pick can be read before committing. */}
+				{card && <DomainCardView card={card} />}
+			</div>
+		);
+	};
+
 	return (
 		<div className={styles.advGrid}>
 			{ctx.options.map((opt) => {
@@ -115,23 +140,12 @@ export const AdvancementPicker = ({
 							</div>
 						)}
 
-						{active && opt.id === "domain" && (
-							<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
-								<span className="caps" style={{ fontSize: 10 }}>Choose a domain card</span>
-								<select
-									className="select"
-									value={choice?.card?.name ?? ""}
-									onChange={(e) => updateChoice(opt.id, { card: ctx.browseable.find((c) => c.name === e.target.value) ?? null })}
-								>
-									<option value="">— select —</option>
-									{ctx.browseable.map((c) => (
-										<option key={c.name} value={c.name}>{c.name} ({c.domain} Lv {c.level})</option>
-									))}
-								</select>
-								{/* Full card preview so the pick can be read before committing. */}
-								{choice?.card && <DomainCardView card={choice.card} />}
-							</div>
-						)}
+						{active && opt.id === "domain" && cardSelect(opt.id, "Choose a domain card")}
+
+						{active &&
+							opt.id === "subclass" &&
+							ctx.subclassCardGrant &&
+							cardSelect(opt.id, `${ctx.subclassCardGrant}: choose an extra domain card`)}
 
 						{active && opt.id === "multiclass" && (
 							<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
@@ -139,7 +153,7 @@ export const AdvancementPicker = ({
 								<select
 									className="select"
 									value={choice?.multiclass?.class ?? ""}
-									onChange={(e) => updateChoice(opt.id, { multiclass: { class: e.target.value, domain: "" } })}
+									onChange={(e) => updateChoice(opt.id, { multiclass: { class: e.target.value, domain: "" }, card: null })}
 								>
 									<option value="">— class —</option>
 									{allClasses().filter((c) => !eqClass(c.name, baseClass)).map((c) => (
@@ -150,7 +164,7 @@ export const AdvancementPicker = ({
 									<select
 										className="select"
 										value={choice?.multiclass?.domain ?? ""}
-										onChange={(e) => updateChoice(opt.id, { multiclass: { class: choice.multiclass!.class, domain: e.target.value } })}
+										onChange={(e) => updateChoice(opt.id, { multiclass: { ...choice.multiclass!, domain: e.target.value }, card: null })}
 									>
 										<option value="">— domain —</option>
 										{getDomains(choice.multiclass.class).map((d) => (
@@ -158,8 +172,37 @@ export const AdvancementPicker = ({
 										))}
 									</select>
 								)}
+								{choice?.multiclass?.class && (
+									<select
+										className="select"
+										value={choice?.multiclass?.subclass ?? ""}
+										onChange={(e) => updateChoice(opt.id, { multiclass: { ...choice.multiclass!, subclass: e.target.value }, card: null })}
+									>
+										<option value="">— foundation card —</option>
+										{subclassesForClass(choice.multiclass.class).map((s) => (
+											<option key={s.id} value={s.name}>{s.name}</option>
+										))}
+									</select>
+								)}
+								{choice?.multiclass?.subclass && (
+									<span className={styles.advDesc}>
+										You gain {[...(getClass(choice.multiclass.class)?.classFeatures ?? []), ...(getSubclass(choice.multiclass.subclass)?.foundation.features ?? [])]
+											.map((f) => f.name)
+											.join(", ")}
+										. Cards from {choice.multiclass.domain ? Capitalize(choice.multiclass.domain) : "the new domain"} go up to half your level, rounded up.
+									</span>
+								)}
 							</div>
 						)}
+						{active &&
+							opt.id === "multiclass" &&
+							choice?.multiclass?.domain &&
+							multiclassGrantsCard(choice.multiclass.subclass) &&
+							cardSelect(
+								opt.id,
+								`${getSubclass(choice.multiclass.subclass)?.foundation.features.find(grantsDomainCard)?.name ?? "Foundation"}: choose an extra domain card`,
+								ctx.multiclassPool(choice.multiclass.domain),
+							)}
 					</div>
 				);
 			})}

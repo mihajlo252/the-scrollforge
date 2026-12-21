@@ -11,7 +11,7 @@ import { SheetTabs } from "../../sections/Daggerheart/CharacterProfile/SheetTabs
 import { SheetTopbar } from "../../sections/Daggerheart/CharacterProfile/SheetTopbar";
 import { LevelUpModal } from "../../sections/Daggerheart/CharacterProfile/LevelUpModal";
 import { BoxTrack, HPTrack, DHTraitTile } from "../../sections/Daggerheart/CharacterProfile/Trackers";
-import { TRAIT_NAMES, getClass, getSpellcastTrait, flattenDescription, defaultVitals, defaultTraits, gearModifiers, featureModifiers, combinedModifiers, formatGearMods } from "../../utilities/daggerheart";
+import { TRAIT_NAMES, getClass, spellcastTraits, flattenDescription, defaultVitals, defaultTraits, gearModifiers, featureModifiers, combinedModifiers, formatGearMods } from "../../utilities/daggerheart";
 import { patchCharacter } from "../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../utilities/autosaveCharacter";
 import gate from "./character.module.css";
@@ -80,7 +80,8 @@ function Vitals() {
   const profile = character.characterProfile;
   const traits = character.dhTraits ?? defaultTraits();
   const cls = getClass(profile.class);
-  const spellTrait = getSpellcastTrait(profile.subclass);
+  // Two when a multiclass foundation names a different Spellcast trait.
+  const spellTraits = spellcastTraits(character).map((t) => t.toUpperCase());
 
   // Modifiers layered on top of the stored base stats at display time: equipped
   // gear (e.g. Full Plate's "-2 Evasion") plus always-on heritage/subclass
@@ -123,7 +124,7 @@ function Vitals() {
         <div className="card-body">
           <div className={styles.traitRow}>
             {TRAIT_NAMES.map((t) => (
-              <DHTraitTile key={t} name={t} value={(traits[t] ?? 0) + (mods.traits[t] ?? 0)} spellcast={!!spellTrait && spellTrait.toUpperCase() === t.toUpperCase()} />
+              <DHTraitTile key={t} name={t} value={(traits[t] ?? 0) + (mods.traits[t] ?? 0)} spellcast={spellTraits.includes(t.toUpperCase())} />
             ))}
           </div>
           {gearTraitHint && <span className={styles.subHint}>Includes gear: {gearTraitHint}</span>}
@@ -150,7 +151,7 @@ function Vitals() {
                 </div>
               </div>
               {gearVitalsHint && <span className={styles.subHint}>Includes gear: {gearVitalsHint}</span>}
-              {featVitalsHint && <span className={styles.subHint}>From heritage &amp; subclass: {featVitalsHint}</span>}
+              {featVitalsHint && <span className={styles.subHint}>From features &amp; domain cards: {featVitalsHint}</span>}
 
               <div className={styles.divider} />
 
