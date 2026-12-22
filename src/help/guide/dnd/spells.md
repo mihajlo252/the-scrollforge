@@ -12,7 +12,7 @@ The slot rail shows your slots per level as filled/empty dots.
 
 - **Set slots** — the **Slots** button (gear) opens a panel where you enter how many slots you have at each level.
 - **Filter** — click a level on the rail to show only spells of that level in the spellbook; click again to clear.
-- **Restore** — the **Restore** button (moon) resets all expended slots, e.g. after a long rest.
+- **Restore** — the **Restore** button (moon) opens a panel listing each slot level. Press **+** to get one slot back (for example from Arcane Recovery) or **−** to mark one used without casting from the app. **Restore all** refills every slot, e.g. after a long rest.
 
 ## Spellbook & details
 

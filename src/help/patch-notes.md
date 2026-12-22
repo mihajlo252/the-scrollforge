@@ -1,3 +1,13 @@
+## 22-12-2026 · Spell slots and popups
+
+**Dungeons & Dragons**
+
+- **Restore spell slots one at a time** - the Restore button on the Spells tab now opens a panel where you can get back or mark used one slot at a time, or still restore them all
+
+**Fix**
+
+- **Popups** - a popup opened from a card is no longer covered by the cards below it
+
 ## 20-12-2026 · Spells, Speed and Daggerheart rules
 
 **Dungeons & Dragons**

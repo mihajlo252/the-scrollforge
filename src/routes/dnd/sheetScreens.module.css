@@ -755,3 +755,30 @@
 	font-size: 11px;
 	color: var(--ink-faint);
 }
+
+/* Restore Spell Slots popup */
+.restoreList {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 2px;
+}
+.restoreRow {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 12px;
+}
+.restoreRow :global(.sf-dots) {
+	flex-wrap: wrap;
+}
+.restoreCount {
+	font-size: 12px;
+	color: var(--ink-dim);
+	min-width: 3ch;
+	text-align: right;
+}
+.restoreSteps {
+	display: flex;
+	gap: 6px;
+}

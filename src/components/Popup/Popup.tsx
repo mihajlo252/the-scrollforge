@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
-import React, { useEffect, useRef } from "react";
+import React, { useContext, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { PopupLayerContext } from "./popupLayer";
 import styles from "./Popup.module.css";
 
 // Open popups, oldest first. Escape only closes the topmost one, so a popup
@@ -46,9 +48,13 @@ export const Popup = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [toggle]);
 
+	// Render into the page's popup layer so no card can paint over the popup
+	// (see popupLayer.ts). React events still bubble to the owner as before.
+	const layer = useContext(PopupLayerContext);
+
 	// Keep this Popup mounted while it closes: an owner that unmounts it with
 	// the toggle (e.g. `{open && <Thing />}`) skips the exit animation.
-	return (
+	const popup = (
 		<AnimatePresence onExitComplete={onExitComplete}>
 			{toggle && (
 				<motion.div
@@ -72,4 +78,6 @@ export const Popup = ({
 			)}
 		</AnimatePresence>
 	);
+
+	return layer ? createPortal(popup, layer) : popup;
 };
