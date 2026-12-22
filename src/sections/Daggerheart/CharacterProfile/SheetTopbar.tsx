@@ -37,6 +37,8 @@ export const SheetTopbar = ({
 
 	const [downloading, setDownloading] = useState(false);
 	// The pdf tooling only loads when asked for, so it stays out of the app bundle.
+	// The Scrollforge's own sheet is ready in utilities/daggerheartSheet/: to switch
+	// to it, import "../../../utilities/daggerheartSheet/downloadSheet" instead.
 	const downloadSheet = async () => {
 		setDownloading(true);
 		try {

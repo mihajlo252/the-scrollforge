@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@3d-dice/dice-box": "^1.1.4",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/supabase-js": "^2.45.4",
     "@tanstack/react-query": "^5.100.1",
     "@tanstack/react-router": "^1.170.17",

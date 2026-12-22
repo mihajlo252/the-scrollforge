@@ -11,9 +11,11 @@ import { Icon } from "../../components/Primitives";
 import { AccountPopover } from "../../components/SideMenu/AccountPopover";
 import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 import { getSeenPatchVersion, latestPatchVersion, markPatchSeen } from "../../help/patchNotesData";
+import type { LegalTab } from "../../help/Legal";
 
 const HelpCenter = lazy(() => import("../../help/HelpCenter"));
 const PatchNotes = lazy(() => import("../../help/PatchNotes"));
+const Legal = lazy(() => import("../../help/Legal"));
 
 export const Navigation = () => {
 	const navigate = useNavigate();
@@ -28,6 +30,14 @@ export const Navigation = () => {
 	const openHelp = () => {
 		setHelpMounted(true);
 		setHelp(true);
+	};
+
+	const [legal, setLegal] = useState(false);
+	const [legalMounted, setLegalMounted] = useState(false);
+	const [legalTab, setLegalTab] = useState<LegalTab>("privacy");
+	const openLegal = () => {
+		setLegalMounted(true);
+		setLegal(true);
 	};
 
 	const [patch, setPatch] = useState(false);
@@ -112,6 +122,17 @@ export const Navigation = () => {
 							<Icon name="sparkle" size={16} />
 							<span>What's New</span>
 						</button>
+						<button
+							type="button"
+							className={styles.menuRow}
+							onClick={() => {
+								setMenu(false);
+								openLegal();
+							}}
+						>
+							<Icon name="scroll" size={16} />
+							<span>Legal &amp; Credits</span>
+						</button>
 						<button type="button" className={styles.menuRow} onClick={() => handleRedirect("/tickets")}>
 							<Icon name="book" size={16} />
 							<span>Help &amp; Support</span>
@@ -137,6 +158,12 @@ export const Navigation = () => {
 			{patchMounted && (
 				<Suspense fallback={null}>
 					<PatchNotes toggle={patch} closerFunc={setPatch} />
+				</Suspense>
+			)}
+
+			{legalMounted && (
+				<Suspense fallback={null}>
+					<Legal toggle={legal} closerFunc={setLegal} tab={legalTab} setTab={setLegalTab} />
 				</Suspense>
 			)}
 
