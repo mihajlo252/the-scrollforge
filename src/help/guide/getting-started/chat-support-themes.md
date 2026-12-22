@@ -16,4 +16,6 @@ The **theme toggle** switches between the dark look and a light "parchment" look
 
 ## Account
 
-The same account menu shows who you're signed in as and holds **Sign Out**.
+The same account menu shows who you're signed in as and holds **Sign Out**. **Legal & Credits** has the privacy policy, the terms of use and the credits for the game content.
+
+To delete your account, go to the bottom of the profile hub and select **Delete account**. It removes your account and everything in it for good, so you'll be asked to type your username exactly before it goes ahead.

@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter, createHashHistory } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+// Fonts are bundled with the app (not loaded from Google) so no visitor data leaves for a third party.
+import './assets/fonts/fonts.css';
 import './index.css';
 import './global.css'
 

@@ -13,6 +13,10 @@ The profile hub is home base — every character you've made lives here as a car
 
 Select **Forge New Hero** to start the creation flow — see **Creating a character** for the walkthrough.
 
+## Deleting your account
+
+At the very bottom of the profile hub is **Delete account**. It permanently deletes your account, your characters, the campaigns you run and your support tickets. To make sure it's never an accident, the button only unlocks once you type your username exactly as it's shown.
+
 ## Getting back here
 
 From anywhere in the app, the **Back** button in the top nav returns you to the profile hub.

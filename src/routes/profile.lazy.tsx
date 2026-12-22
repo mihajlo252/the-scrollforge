@@ -10,6 +10,7 @@ import { SortableGrid } from "../components/SortableGrid/SortableGrid";
 import { sendData } from "../utilities/sendData";
 import { activeButtonsToggle, getRandomGreeting } from "../utilities/utilityFunctions";
 import { motion } from "framer-motion";
+import { DeleteAccount } from "../components/DeleteAccount/DeleteAccount";
 
 import styles from "../routeStyles/profile.module.css";
 
@@ -244,6 +245,7 @@ function Profile() {
 						)}
 					</>
 				</Popup>
+				<DeleteAccount />
 			</section>
 		</CatchBoundary>
 	);

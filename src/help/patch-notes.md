@@ -1,8 +1,14 @@
-## 22-12-2026 · Spell slots and popups
+## 22-12-2026 · Spell slots, legal pages and popups
 
 **Dungeons & Dragons**
 
 - **Restore spell slots one at a time** - the Restore button on the Spells tab now opens a panel where you can get back or mark used one slot at a time, or still restore them all
+
+**App**
+
+- **Privacy, Terms and Credits** - read how your data is handled, the rules for using the app, and who made the game content it uses. Find them under Legal & Credits in the account menu, or at the bottom of the sign-in page
+- **Fonts load from The Scrollforge itself** - nothing about your visit is sent to Google any more
+- **Delete your account** - at the bottom of the profile page. To keep it from happening by accident, you'll need to type your username exactly before it goes ahead
 
 **Fix**
 

@@ -1,0 +1,66 @@
+/* Quiet on purpose: findable at the bottom of the page, never in the way. */
+.footer {
+	display: flex;
+	justify-content: center;
+	margin-top: 3rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--rule);
+}
+
+.trigger {
+	background: none;
+	border: none;
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	font-size: 0.8125rem;
+	color: var(--ink-faint);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+	transition: color 0.2s ease;
+	&:hover,
+	&:focus-visible {
+		color: var(--ember-2);
+	}
+}
+
+.frame {
+	width: min(480px, 92vw);
+	max-width: 100%;
+	height: auto;
+	padding: 1.25rem 1.5rem;
+}
+
+.warning {
+	margin: 0;
+}
+
+.list {
+	margin: 0;
+	padding-left: 1.25rem;
+	list-style: disc;
+	display: grid;
+	gap: 0.2rem;
+	color: var(--ink-dim);
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--ink-dim);
+}
+
+.confirmInput {
+	width: 100%;
+}
+
+.name {
+	color: var(--ember-2);
+	word-break: break-all;
+}
+
+.error {
+	margin: 0;
+	color: var(--ember-2);
+	font-size: 0.875rem;
+}

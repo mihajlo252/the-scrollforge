@@ -1,7 +1,7 @@
 import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { Logo } from "../components/Logo/Logo";
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { getUserFromLocal } from "../utilities/getUserFromLocal";
 import { useUserStore } from "../zustand/stores";
 import { Icon, RuneDivider } from "../components/Primitives";
@@ -12,6 +12,9 @@ import { requestPasswordReset } from "../utilities/passwordReset";
 import { useMutation } from "@tanstack/react-query";
 import { Load } from "../components/Load";
 import { AnimatePresence, motion } from "framer-motion";
+import type { LegalTab } from "../help/Legal";
+// Loaded on first open, so the sign-in page stays light.
+const Legal = lazy(() => import("../help/Legal"));
 
 export const Route = createLazyFileRoute("/")({
 	component: Index,
@@ -20,6 +23,14 @@ export const Route = createLazyFileRoute("/")({
 function Index() {
 	const navigate = useNavigate();
 	const [currentForm, setCurrentForm] = useState("login");
+	const [showLegal, setShowLegal] = useState(false);
+	const [legalMounted, setLegalMounted] = useState(false);
+	const [legalTab, setLegalTab] = useState<LegalTab>("privacy");
+	const openLegal = (tab: LegalTab) => {
+		setLegalTab(tab);
+		setLegalMounted(true);
+		setShowLegal(true);
+	};
 
 	let user = getUserFromLocal();
 
@@ -90,9 +101,27 @@ function Index() {
 						</div>
 						{currentForm == "login" && <LoginForm onForgotPassword={() => setCurrentForm("forgotpassword")} />}
 						{currentForm == "forgotpassword" && <ForgotPasswordForm onBack={() => setCurrentForm("login")} />}
-						{currentForm == "createaccount" && <CreateAccountForm setForm={setForm} />}
+						{currentForm == "createaccount" && <CreateAccountForm setForm={setForm} onOpenLegal={openLegal} />}
 					</div>
+					<nav className={styles.legalLinks} aria-label="Legal">
+						<button type="button" className={styles.textLink} onClick={() => openLegal("privacy")}>
+							Privacy
+						</button>
+						<span aria-hidden="true">·</span>
+						<button type="button" className={styles.textLink} onClick={() => openLegal("terms")}>
+							Terms
+						</button>
+						<span aria-hidden="true">·</span>
+						<button type="button" className={styles.textLink} onClick={() => openLegal("credits")}>
+							Credits
+						</button>
+					</nav>
 				</section>
+				{legalMounted && (
+					<Suspense fallback={null}>
+						<Legal toggle={showLegal} closerFunc={setShowLegal} tab={legalTab} setTab={setLegalTab} />
+					</Suspense>
+				)}
 			</motion.section>
 		</AnimatePresence>
 	);
@@ -216,7 +245,7 @@ const ForgotPasswordForm = ({ onBack }: { onBack: () => void }) => {
 	);
 };
 
-function CreateAccountForm({ setForm }: { setForm: any }) {
+function CreateAccountForm({ setForm, onOpenLegal }: { setForm: any; onOpenLegal: (tab: LegalTab) => void }) {
 	const [email, setEmail] = useState("");
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -289,6 +318,17 @@ function CreateAccountForm({ setForm }: { setForm: any }) {
 					className="input text-content"
 				/>
 			</div>
+			<p className={styles.agreeNote}>
+				By creating an account, you agree to the{" "}
+				<button type="button" className={styles.textLink} onClick={() => onOpenLegal("terms")}>
+					Terms
+				</button>{" "}
+				and{" "}
+				<button type="button" className={styles.textLink} onClick={() => onOpenLegal("privacy")}>
+					Privacy Policy
+				</button>
+				.
+			</p>
 			<button type="submit" className={"button button-primary"}>
 				{isPending ? (
 						<Load />
