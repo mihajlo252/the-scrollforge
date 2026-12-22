@@ -58,6 +58,7 @@ function Spells() {
 	const [showForm, setShowForm] = useState(false);
 	const [editIndex, setEditIndex] = useState<number | null>(null);
 	const [showSlotEdit, setShowSlotEdit] = useState(false);
+	const [showRestore, setShowRestore] = useState(false);
 	const [form, setForm] = useState<Spell>(emptySpell());
 
 	const level = character.characterProfile.level;
@@ -92,6 +93,16 @@ function Spells() {
 		if (!s || s.used >= s.total) return;
 		await persistSlots({ ...slots, slots: { ...slots.slots, [lv]: { ...s, used: s.used + 1 } } });
 	};
+
+	// One slot at a time: +1 used marks a slot spent, -1 used gets one back.
+	const stepSlot = async (lv: number, usedDelta: number) => {
+		const s = slots.slots[lv];
+		if (!s) return;
+		const used = Math.max(0, Math.min(s.total, s.used + usedDelta));
+		if (used === s.used) return;
+		await persistSlots({ ...slots, slots: { ...slots.slots, [lv]: { ...s, used } } });
+	};
+	const anySpent = slotLevels.some((lv) => slots.slots[lv].used > 0);
 
 	const restoreAll = async () => {
 		const reset: Record<string, SpellSlotLevel> = {};
@@ -194,7 +205,7 @@ function Spells() {
 						</div>
 						<div className={styles.spacer} />
 						<div className={styles.spellsTopActions}>
-							<button className="button button-ghost short" onClick={restoreAll} type="button">
+							<button className="button button-ghost short" onClick={() => setShowRestore(true)} type="button">
 								<Icon name="moon" size={12} /> Restore
 							</button>
 							<button className="button button-ghost short" onClick={() => setShowSlotEdit(true)} type="button">
@@ -426,6 +437,62 @@ function Spells() {
 						</div>
 					</Frame>
 				</form>
+			</Popup>
+
+			{/* Restore slots, one at a time or all at once */}
+			<Popup closerFunc={setShowRestore} toggle={showRestore}>
+				<Frame classes={`${styles.addFrame} ${styles.slotsPopup}`}>
+					<h3 className="card-title">Restore Spell Slots</h3>
+					{slotLevels.length === 0 ? (
+						<p className="text-content">No spell slots set yet. Add them with the Slots button.</p>
+					) : (
+						<section className={`${styles.restoreList} ${styles.scrollArea}`}>
+							{slotLevels.map((lv) => {
+								const s = slots.slots[lv];
+								const left = s.total - s.used;
+								return (
+									<div key={lv} className={styles.restoreRow}>
+										<span className="caps">Level {lv}</span>
+										<Dots total={s.total} filled={left} size={11} color="var(--gold)" />
+										<span className={`mono ${styles.restoreCount}`}>
+											{left}/{s.total}
+										</span>
+										<div className={styles.restoreSteps}>
+											<button
+												type="button"
+												className={`button button-ghost ${styles.inspStepper}`}
+												onClick={() => stepSlot(lv, 1)}
+												disabled={left <= 0}
+												aria-label={`Use a level ${lv} slot`}
+												title="Mark a slot used"
+											>
+												−
+											</button>
+											<button
+												type="button"
+												className={`button button-ghost ${styles.inspStepper}`}
+												onClick={() => stepSlot(lv, -1)}
+												disabled={s.used <= 0}
+												aria-label={`Restore a level ${lv} slot`}
+												title="Restore a slot"
+											>
+												+
+											</button>
+										</div>
+									</div>
+								);
+							})}
+						</section>
+					)}
+					<div className={styles.formRow}>
+						<button type="button" className="button button-accent stretch" onClick={restoreAll} disabled={!anySpent}>
+							<Icon name="moon" size={12} /> Restore all
+						</button>
+						<button type="button" className="button button-secondary stretch" onClick={() => setShowRestore(false)}>
+							Done
+						</button>
+					</div>
+				</Frame>
 			</Popup>
 
 			{/* Edit slots */}
