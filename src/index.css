@@ -257,3 +257,60 @@ label {
 ul {
 	list-style: none;
 }
+
+/* ── Screen transitions ──────────────────────────────────────
+   The router starts a view transition on every change of screen (main.tsx).
+   Only the content moves: up and out, then the new one rises in, like the tabs
+   inside a page (components/TabFade). Whatever has a name of its own stays
+   where it is: the header, the sheet tabs, the Daggerheart top bar. */
+::view-transition {
+	pointer-events: none;
+}
+::view-transition-group(*) {
+	animation-duration: 0.25s;
+}
+::view-transition-group(app-header),
+::view-transition-group(toasts) {
+	z-index: 1;
+}
+::view-transition-old(root) {
+	display: none;
+}
+::view-transition-new(root) {
+	animation: none;
+}
+::view-transition-old(screen) {
+	animation: screen-out 0.16s ease-in both;
+}
+::view-transition-new(screen) {
+	animation: screen-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
+}
+/* A named part that only one of the two screens has goes with that screen. */
+::view-transition-old(*):only-child {
+	animation: screen-out 0.16s ease-in both;
+}
+::view-transition-new(*):only-child {
+	animation: screen-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
+}
+@keyframes screen-out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+@keyframes screen-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+[data-sonner-toaster] {
+	view-transition-name: toasts;
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

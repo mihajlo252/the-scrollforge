@@ -1,13 +1,16 @@
 import { createRootRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigation } from "../sections/Navigation/Navigation";
 import { ErrComp } from "../components/ErrComp/ErrComp";
 import { Toaster } from "sonner";
+import { SaveStatus } from "../components/SaveStatus/SaveStatus";
 import styles from "../routeStyles/root.module.css";
 import { useUserStore } from "../zustand/stores";
 import { RESET_PASSWORD_PATH } from "../utilities/passwordReset";
 import { PopupLayerContext } from "../components/Popup/popupLayer";
+
+const hasViewTransitions = "startViewTransition" in document;
 
 export const Route = createRootRoute({
 	component: Root,
@@ -17,13 +20,15 @@ export const Route = createRootRoute({
 
 function Root() {
 	const { user: id } = useUserStore();
-	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	// The screen being shown. `location` is already the next one while that loads,
+	// which would restart the screen we're leaving just before it fades out.
+	const pathname = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
 	const mainRef = useRef<HTMLElement>(null);
 	// Where page popups render (see popupLayer.ts). Set once the layer mounts.
 	const [popupLayer, setPopupLayer] = useState<HTMLDivElement | null>(null);
 
 	// <main> is the app's scroll container, so every screen change starts at the top.
-	useEffect(() => {
+	useLayoutEffect(() => {
 		mainRef.current?.scrollTo(0, 0);
 	}, [pathname]);
 
@@ -48,14 +53,20 @@ function Root() {
 		<>
 			{id && <Navigation />}
 			<PopupLayerContext.Provider value={popupLayer}>
-				<main ref={mainRef} className={`${styles.main}`}>
-					{/* Keyed by pathname so each navigation replays a smooth, eased
-					    fade + slide. (Enter-only: AnimatePresence exit is unreliable
-					    with TanStack's shared Outlet.) */}
+				<main
+					ref={mainRef}
+					className={`${styles.main}`}
+					// Scrolled away, the sheet tabs fade with the screen instead of
+					// sliding back in behind the header (see sheet.module.css).
+					onScroll={(e) => e.currentTarget.toggleAttribute("data-scrolled", e.currentTarget.scrollTop > 4)}
+				>
+					{/* Browsers with view transitions fade between screens by
+					    themselves (see index.css). For the rest, keying by pathname
+					    replays a fade + slide on each navigation. */}
 					<motion.div
 						key={pathname}
 						className={`${styles.pageWrap} ${(pathname === "/" || pathname === RESET_PASSWORD_PATH) && styles.loginPageWrap}`}
-						initial={{ opacity: 0, y: 12 }}
+						initial={hasViewTransitions ? false : { opacity: 0, y: 12 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
 					>
@@ -64,6 +75,7 @@ function Root() {
 				</main>
 			</PopupLayerContext.Provider>
 			<div ref={setPopupLayer} className={styles.popupLayer} />
+			{id && <SaveStatus />}
 			<Toaster theme="dark" />
 		</>
 	);

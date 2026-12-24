@@ -9,10 +9,12 @@ export const SheetTopbar = ({
 	character,
 	onRoll,
 	onNotes,
+	onRest,
 }: {
 	character: Character;
 	onRoll: () => void;
 	onNotes: () => void;
+	onRest?: () => void;
 }) => {
 	const { characterProfile } = character;
 	const [level, setLevel] = useState<number>(characterProfile.level);
@@ -49,6 +51,11 @@ export const SheetTopbar = ({
 					<button className="button button-ghost" onClick={onNotes} type="button">
 						<Icon name="book" size={14} /> Notes
 					</button>
+					{onRest && (
+						<button className="button button-ghost" onClick={onRest} type="button">
+							<Icon name="rest" size={14} /> Rest
+						</button>
+					)}
 					<div className={styles.vDivider} />
 					<button className="button button-primary" onClick={onRoll} type="button">
 						<Icon name="dice" size={14} /> Roll

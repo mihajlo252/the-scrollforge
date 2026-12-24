@@ -1,0 +1,99 @@
+.frame {
+	width: min(520px, 92vw);
+	max-width: 100%;
+	height: auto;
+	max-height: min(86vh, 760px);
+	gap: 0.9rem;
+	padding: 1.1rem 1.25rem;
+}
+
+.fade {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+}
+
+/* Only the middle scrolls, so the tabs and buttons stay in reach. */
+.body {
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding-right: 0.25rem;
+}
+
+.header {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.rowText {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--ink-dim);
+}
+
+.stepper {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.count {
+	min-width: 1.5ch;
+	text-align: center;
+}
+
+.number {
+	width: 4.5rem;
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.9375rem;
+	cursor: pointer;
+}
+
+.effects {
+	margin: 0;
+	padding-left: 1.1rem;
+	list-style: disc;
+	display: grid;
+	gap: 0.25rem;
+}
+
+.actions {
+	flex-shrink: 0;
+	display: flex;
+	gap: 0.5rem;
+	& > button {
+		flex: 1;
+	}
+}

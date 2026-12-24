@@ -4,6 +4,7 @@ import { HPBar, Icon } from "../../../components/Primitives";
 import { calculateModifiers } from "../../../utilities/calculateStats";
 import { patchCharacter } from "../../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../../utilities/autosaveCharacter";
+import { hitDicePools } from "../../../utilities/dndRest";
 import { useHoldRepeat } from "../../../hooks/useHoldRepeat";
 import styles from "./sheet.module.css";
 
@@ -36,12 +37,18 @@ export const HPCard = ({ character }: { character: Character }) => {
 	}, [temp]);
 	const [characterAC, setCharacterAC] = useState<number>(ac);
 	const [characterHitDice, setCharacterHitDice] = useState<string>(hitDice);
-	const [succ, setSucc] = useState(0);
-	const [fail, setFail] = useState(0);
+	const [succ, setSucc] = useState(character.stats.deathSaves?.succ ?? 0);
+	const [fail, setFail] = useState(character.stats.deathSaves?.fail ?? 0);
 
 	const writeHP = (nextHp: number, nextMax: number, nextTemp: number = tempRef.current) => {
 		const { state } = JSON.parse(localStorage.getItem("character")!);
 		const stats = { ...state.character.stats, maxHP: nextMax, tempHP: nextTemp };
+		// Regaining any hit points ends the death saves.
+		if (state.character.currentHP <= 0 && nextHp > 0) {
+			stats.deathSaves = { succ: 0, fail: 0 };
+			setSucc(0);
+			setFail(0);
+		}
 		patchCharacter(state, { currentHP: nextHp, stats });
 		queueCharacterSave(id, { currentHP: nextHp, stats });
 	};
@@ -96,8 +103,16 @@ export const HPCard = ({ character }: { character: Character }) => {
 	const toggleDeath = (kind: "succ" | "fail", index: number) => {
 		const cur = kind === "succ" ? succ : fail;
 		const next = cur === index + 1 ? index : index + 1;
-		kind === "succ" ? setSucc(next) : setFail(next);
+		if (kind === "succ") setSucc(next);
+		else setFail(next);
+		const { state } = JSON.parse(localStorage.getItem("character")!);
+		const stats = { ...state.character.stats, deathSaves: { succ, fail, [kind]: next } };
+		patchCharacter(state, { stats });
+		queueCharacterSave(id, { stats });
 	};
+
+	const pools = hitDicePools({ hitDice: characterHitDice, hitDiceUsed: character.stats.hitDiceUsed }, character.characterProfile.level);
+	const diceLeft = pools.some((p) => p.left < p.total) ? pools.map((p) => p.left).join(" + ") : "";
 
 	return (
 		<Frame classes="card">
@@ -189,6 +204,7 @@ export const HPCard = ({ character }: { character: Character }) => {
 							value={characterHitDice ?? ""}
 							onChange={(e) => handleStatChange(e, setCharacterHitDice)}
 						/>
+						{diceLeft && <span style={{ fontSize: 11, color: "var(--ink-dim)" }}>{diceLeft} left</span>}
 					</div>
 				</div>
 

@@ -2,6 +2,7 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useUserStore, useCampaignStore, useCampaignCacheStore } from "../../zustand/stores";
+import { TabFade } from "../../components/TabFade/TabFade";
 import { Icon, RuneDivider, TabBar } from "../../components/Primitives";
 import { SortableGrid } from "../../components/SortableGrid/SortableGrid";
 import { getData } from "../../utilities/getData";
@@ -251,17 +252,7 @@ function Campaigns() {
 				</AnimatePresence>
 			</div>
 
-			{/* My Campaigns ↔ Browse cross-fade. onUpdate keeps framer on its
-			    main-thread animator (see Popup.tsx) so the exit doesn't flash. */}
-			<AnimatePresence mode="wait" initial={false}>
-				<motion.div
-					key={tab}
-					initial={{ opacity: 0, y: 10 }}
-					animate={{ opacity: 1, y: 0 }}
-					exit={{ opacity: 0, y: -6 }}
-					transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-					onUpdate={() => {}}
-				>
+			<TabFade id={tab}>
 					{tab === "mine" ? (
 						<div className={styles.mine}>
 							<section>
@@ -306,8 +297,7 @@ function Campaigns() {
 					) : (
 						<EmptyGroup icon="search" title="No campaigns match" body="Try another name or system." />
 					)}
-				</motion.div>
-			</AnimatePresence>
+			</TabFade>
 			</div>
 
 			<ForgeModal

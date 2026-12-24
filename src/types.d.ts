@@ -146,6 +146,9 @@ interface Stats {
     speeds?: Speeds;
     /** Temporary hit points, lost before current HP. */
     tempHP?: number;
+    /** Hit Dice spent since they were last regained, by size ("d10"). */
+    hitDiceUsed?: Record<string, number>;
+    deathSaves?: { succ: number; fail: number };
     /** Damage types and conditions the character resists, ignores or is weak to. */
     defenses?: Defenses;
     /** Armor, weapon and tool training, as the labels shown on the sheet. */

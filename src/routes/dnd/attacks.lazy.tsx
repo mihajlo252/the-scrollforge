@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
 import { Icon } from "../../components/Primitives";
+import { TabFade } from "../../components/TabFade/TabFade";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetTabs } from "../../sections/DnD/CharacterProfile/SheetTabs";
 import { calculateProficiencyBonus } from "../../utilities/calculateStats";
@@ -122,6 +123,7 @@ function Attacks() {
 
         {/* Detail */}
         <Frame classes="card">
+          <TabFade id={sel ? selected : "none"}>
           {!sel ? (
             <div className={styles.spellDetailEmpty}>Select an attack to view its details.</div>
           ) : (
@@ -168,6 +170,7 @@ function Attacks() {
               )}
             </div>
           )}
+          </TabFade>
         </Frame>
       </div>
 

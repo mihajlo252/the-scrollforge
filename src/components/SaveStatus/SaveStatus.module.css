@@ -1,0 +1,36 @@
+.pill {
+	position: fixed;
+	left: 50%;
+	/* Just under the header, clear of the toasts at the bottom. */
+	top: 4.25rem;
+	transform: translateX(-50%);
+	z-index: 900;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: max-content;
+	max-width: calc(100vw - 2rem);
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--ember);
+	border-radius: 8px;
+	background: var(--background);
+	color: var(--text);
+	font-size: 0.875rem;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.retry {
+	flex: none;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--gold);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+}
