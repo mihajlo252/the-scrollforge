@@ -13,8 +13,8 @@ The row of tabs switches between the character's screens — for D&D that's Comb
 - **Notes** — opens a free-form notes pad. It autosaves as you type.
 - **Roll** — opens the 3D dice roller.
 
-Daggerheart sheets add a few more: a **Tier** badge, a **PDF** button that downloads a printable, filled-out sheet, a **Level Up** button, and a **Conditions** row for tracking status effects. On Daggerheart, typing a *higher* level into the LV field opens the level-up flow so you can choose each new level's advancements — see **Leveling up**.
+Daggerheart sheets add a few more: a **Tier** badge, a **PDF** button that downloads a printable, filled-out sheet, a **Rest** button for short and long rests with their downtime moves, a **Level Up** button, and a **Conditions** row for tracking status effects. On Daggerheart, typing a *higher* level into the LV field opens the level-up flow so you can choose each new level's advancements — see **Leveling up**.
 
 ## Saving
 
-You never have to hit save. Every change writes locally right away and syncs to the cloud automatically.
+You never have to hit save. Every change writes locally right away and syncs to the cloud automatically. If the connection drops, a notice tells you your changes are waiting on this device, and they're sent as soon as it's back.

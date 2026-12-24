@@ -1,4 +1,5 @@
 .tabsRow {
+	view-transition-name: sheet-tabs;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -6,6 +7,8 @@
 
 /* ── Topbar ─────────────────────────────────────────────── */
 .topFrame {
+	/* On every Daggerheart tab, so it stays put when switching. */
+	view-transition-name: sheet-topbar;
 	--_padding: 1rem;
 }
 .topbar {
@@ -134,4 +137,9 @@
 	.vDivider {
 		display: none;
 	}
+}
+
+:global(main[data-scrolled]) .tabsRow,
+:global(main[data-scrolled]) .topFrame {
+	view-transition-name: none;
 }

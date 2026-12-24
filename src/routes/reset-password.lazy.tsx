@@ -42,7 +42,7 @@ function ResetPassword() {
 		onSuccess: (user) => {
 			setSessionUser(user);
 			toast({ style: "bg-success text-base-100", message: "Your password has been changed." });
-			navigate({ to: "/profile" });
+			navigate({ to: "/profile", replace: true });
 		},
 	});
 

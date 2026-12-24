@@ -1,3 +1,4 @@
+import { TabFade } from "../../../components/TabFade/TabFade";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "../../../components/Primitives";
 import { DomainCardView } from "../CharacterProfile/DomainCard";
@@ -337,6 +338,7 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 			</nav>
 
 			<div className={styles.panel}>
+				<TabFade id={current} className={styles.stepContent}>
 				{/* CLASS & SUBCLASS */}
 				{current === "class" && (
 					<>
@@ -800,6 +802,8 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 						</div>
 					</>
 				)}
+
+				</TabFade>
 
 				{/* Footer nav */}
 				<div className={styles.nav}>

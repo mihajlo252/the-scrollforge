@@ -69,8 +69,8 @@ export const SheetTopbar = ({
 
 	const persistConditions = (next: string[]) => {
 		setConditions(next);
-		const vitals = { ...(character.dhVitals as DHVitals), conditions: next };
 		const state = readState();
+		const vitals = { ...(state.character.dhVitals as DHVitals), conditions: next };
 		patchCharacter(state, { dhVitals: vitals });
 		queueCharacterSave(character.id, { dhVitals: vitals });
 	};

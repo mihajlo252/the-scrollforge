@@ -10,6 +10,7 @@ import styles from "../routeStyles/index.module.css";
 import { signUp } from "../utilities/signUp";
 import { requestPasswordReset } from "../utilities/passwordReset";
 import { useMutation } from "@tanstack/react-query";
+import { TabFade } from "../components/TabFade/TabFade";
 import { Load } from "../components/Load";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LegalTab } from "../help/Legal";
@@ -54,7 +55,7 @@ function Index() {
 
 	useEffect(() => {
 		if (user) {
-			navigate({ to: "/profile" });
+			navigate({ to: "/profile", replace: true });
 		}
 	}, []);
 
@@ -99,9 +100,11 @@ function Index() {
 								Create Account
 							</button>
 						</div>
+						<TabFade id={currentForm}>
 						{currentForm == "login" && <LoginForm onForgotPassword={() => setCurrentForm("forgotpassword")} />}
 						{currentForm == "forgotpassword" && <ForgotPasswordForm onBack={() => setCurrentForm("login")} />}
 						{currentForm == "createaccount" && <CreateAccountForm setForm={setForm} onOpenLegal={openLegal} />}
+						</TabFade>
 					</div>
 					<nav className={styles.legalLinks} aria-label="Legal">
 						<button type="button" className={styles.textLink} onClick={() => openLegal("privacy")}>
@@ -137,16 +140,12 @@ const LoginForm = ({ onForgotPassword }: { onForgotPassword: () => void }) => {
 	const login = async (e: any) => {
 		e.preventDefault();
 		await setUser(email, password);
-		navigate({ to: "/profile" });
+		navigate({ to: "/profile", replace: true });
 	};
 	return (
-		<motion.form
+		<form
 			className="form column-direction"
 			onSubmit={(e) => login(e)}
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			exit={{ opacity: 0 }}
-			transition={{ duration: 0.35, ease: "easeOut", delay: 0 }}
 		>
 			<div className="inputWrapper">
 				<label className="text-content" htmlFor="email">
@@ -180,7 +179,7 @@ const LoginForm = ({ onForgotPassword }: { onForgotPassword: () => void }) => {
 			<button type="submit" className="button button-primary">
 				<Icon name="scroll" size={16} /> Unroll My Scroll
 			</button>
-		</motion.form>
+		</form>
 	);
 };
 
@@ -197,13 +196,9 @@ const ForgotPasswordForm = ({ onBack }: { onBack: () => void }) => {
 	};
 
 	return (
-		<motion.form
+		<form
 			className="form column-direction"
 			onSubmit={sendResetLink}
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			exit={{ opacity: 0 }}
-			transition={{ duration: 0.35, ease: "easeOut", delay: 0 }}
 		>
 			{isSuccess ? (
 				<p className={`text-content ${styles.formIntro}`}>
@@ -241,7 +236,7 @@ const ForgotPasswordForm = ({ onBack }: { onBack: () => void }) => {
 			<button type="button" className={styles.textLink} onClick={onBack}>
 				Back to sign in
 			</button>
-		</motion.form>
+		</form>
 	);
 };
 
@@ -273,17 +268,13 @@ function CreateAccountForm({ setForm, onOpenLegal }: { setForm: any; onOpenLegal
 	};
 
 	if (user) {
-		navigate({ to: "/profile" });
+		navigate({ to: "/profile", replace: true });
 	}
 
 	return (
-		<motion.form
+		<form
 			onSubmit={(e) => newUserSignUp(e)}
 			className="form column-direction"
-			initial={{ opacity: 0 }}
-			animate={{ opacity: 1 }}
-			exit={{ opacity: 0 }}
-			transition={{ duration: .35, ease: "easeOut", delay: 0 }}
 		>
 			<div className="inputWrapper">
 				<label htmlFor="username">Username</label>
@@ -352,6 +343,6 @@ function CreateAccountForm({ setForm, onOpenLegal }: { setForm: any; onOpenLegal
 					</p>
 				</motion.div>
 			)}
-		</motion.form>
+		</form>
 	);
 }

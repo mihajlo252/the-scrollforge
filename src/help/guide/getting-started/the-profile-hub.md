@@ -19,4 +19,4 @@ At the very bottom of the profile hub is **Delete account**. It permanently dele
 
 ## Getting back here
 
-From anywhere in the app, the **Back** button in the top nav returns you to the profile hub.
+The **Back** button in the top nav goes back one step, to the screen you were on before.

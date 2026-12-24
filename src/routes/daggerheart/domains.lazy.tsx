@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
 import { Icon } from "../../components/Primitives";
+import { TabFade } from "../../components/TabFade/TabFade";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetShell } from "../../sections/Daggerheart/CharacterProfile/SheetShell";
 import { DomainCardView } from "../../sections/Daggerheart/CharacterProfile/DomainCard";
@@ -106,6 +107,7 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
           <span className="mono" style={{ color: loadoutFull ? "var(--ember-2)" : "var(--gold-2)" }}>{cards.loadout.length}/{LOADOUT_CAP}</span>
         </div>
         <div className="card-body">
+          <TabFade id={filter}>
           {loadout.length === 0 ? (
             <span className={styles.empty}>No cards in your loadout{filter !== "all" ? " for this domain" : ""}.</span>
           ) : (
@@ -129,6 +131,7 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
               ))}
             </div>
           )}
+          </TabFade>
         </div>
       </Frame>
 
@@ -139,6 +142,7 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
           <span className="mono" style={{ color: "var(--ink-dim)" }}>{cards.vault.length}</span>
         </div>
         <div className="card-body">
+          <TabFade id={filter}>
           {vault.length === 0 ? (
             <span className={styles.empty}>Your vault is empty{filter !== "all" ? " for this domain" : ""}.</span>
           ) : (
@@ -166,6 +170,7 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
               ))}
             </div>
           )}
+          </TabFade>
         </div>
       </Frame>
 

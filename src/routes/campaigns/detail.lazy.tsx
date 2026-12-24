@@ -17,6 +17,8 @@ import {
 	updateCampaignChronicle,
 } from "../../utilities/campaigns";
 import { toast } from "../../utilities/toasterSonner";
+import { useLiveParty } from "../../hooks/useLiveParty";
+import { HeroVitals } from "../../sections/Campaigns/HeroVitals";
 import {
 	ChronicleModal,
 	DeleteCampaignModal,
@@ -72,8 +74,12 @@ function CampaignDetail() {
 	const dragOrderRef = useRef<string[] | null>(null);
 	dragOrderRef.current = dragOrder;
 
+	// Goes up whenever this page changes the roster itself (see useLiveParty).
+	const version = useRef(0);
+
 	const load = async () => {
 		if (!campaign || !me) return;
+		version.current++;
 		try {
 			const [rows, mine] = await Promise.all([getCampaignRoster(campaign.id), getData("characters", me) as Promise<Hero[]>]);
 			const chars = await getCharactersByIds(rows.map((r) => r.characterID));
@@ -89,15 +95,34 @@ function CampaignDetail() {
 	useEffect(() => {
 		// No campaign selected (e.g. hard refresh) — send back to the hub.
 		if (!campaign) {
-			navigate({ to: "/campaigns" });
+			navigate({ to: "/campaigns", replace: true });
 			return;
 		}
 		load();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
+	// A GM's page follows the table: HP and other vitals, and new requests.
+	useLiveParty({
+		campaignID: campaign?.id,
+		enabled: !!me && campaign?.dmID === me,
+		version,
+		onUpdate: (rows, vitals) => {
+			if (!campaign || !me || dragOrderRef.current) return;
+			// Someone new asked to join: fetch their whole character.
+			if (vitals.some((v) => !charById.has(v.id))) return void load();
+			const latest = new Map(vitals.map((v) => [v.id, v] as const));
+			const chars = characters.map((c) => (latest.has(c.id) ? ({ ...c, ...latest.get(c.id) } as Hero) : c));
+			const same = JSON.stringify([rows, chars]) === JSON.stringify([roster, characters]);
+			if (same) return;
+			setRoster(rows);
+			setCharacters(chars);
+			cache.mergeRoster(me, campaign.id, rows, chars);
+		},
+	});
+
 	const charById = useMemo(
-		() => new Map<string, Hero>([...characters, ...myCharacters].map((c) => [c.id, c] as const)),
+		() => new Map<string, Hero>([...myCharacters, ...characters].map((c) => [c.id, c] as const)),
 		[characters, myCharacters],
 	);
 	const pending = useMemo(() => roster.filter((r) => r.status === "pending"), [roster]);
@@ -120,8 +145,10 @@ function CampaignDetail() {
 
 	// GM opens a player's character in READ-ONLY mode.
 	const viewCharacter = async (character: Hero) => {
+		// Open the sheet as it is now; the copy on this page may be older.
+		const [latest] = await getCharactersByIds([character.id]).catch(() => []);
 		setViewOnly(true);
-		setCharacter(character);
+		setCharacter(latest ?? character);
 		const to = "/" + character.gamemode + "/character/";
 		try {
 			await router.preloadRoute({ to });
@@ -150,7 +177,8 @@ function CampaignDetail() {
 		setRoster(next);
 		setDragOrder(null);
 		if (me) cache.mergeRoster(me, campaign.id, next, characters);
-		savePartyOrder(orderedRows);
+		version.current++;
+		savePartyOrder(orderedRows).finally(() => version.current++);
 	};
 
 	// GM rewrote the chronicle: update the open page and the cached hub list.
@@ -196,9 +224,12 @@ function CampaignDetail() {
 				actionIcon="eye"
 				footer={
 					isDM ? (
-						<button type="button" className={styles.quiet} onClick={() => remove(r)}>
-							Remove from campaign
-						</button>
+						<>
+							<HeroVitals character={c} />
+							<button type="button" className={styles.quiet} onClick={() => remove(r)}>
+								Remove from campaign
+							</button>
+						</>
 					) : null
 				}
 			/>
@@ -526,7 +557,7 @@ function CampaignDetail() {
 				campaign={deleteOpen ? campaign : null}
 				onClose={() => setDeleteOpen(false)}
 				onDelete={destroy}
-				onExitComplete={() => deletedRef.current && navigate({ to: "/campaigns" })}
+				onExitComplete={() => deletedRef.current && navigate({ to: "/campaigns", replace: true })}
 			/>
 		</motion.section>
 	);

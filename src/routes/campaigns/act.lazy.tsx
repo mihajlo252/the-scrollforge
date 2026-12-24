@@ -34,8 +34,8 @@ function CampaignActScreen() {
 	// No campaign selected (e.g. hard refresh) — back to the hub. An act that's
 	// gone (deleted, or hidden again from a player) — back to the campaign.
 	useEffect(() => {
-		if (!campaign) navigate({ to: "/campaigns" });
-		else if (!isLoading && !act) navigate({ to: "/campaigns/detail" });
+		if (!campaign) navigate({ to: "/campaigns", replace: true });
+		else if (!isLoading && !act) navigate({ to: "/campaigns/detail", replace: true });
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [campaign, isLoading, act]);
 

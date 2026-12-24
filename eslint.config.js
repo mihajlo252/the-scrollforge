@@ -25,4 +25,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Test fixtures are deliberately partial characters.
+  { files: ['tests/**/*'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
 )

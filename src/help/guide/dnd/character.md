@@ -8,7 +8,8 @@ The **Combat** tab is your main D&D screen. It gathers everything you reach for 
 - **Adjust HP** — type an amount in the small box, then press **−** or **+** to subtract or add it. Leave the box empty to step by 1. **Hold** the **+** or **−** button to change HP continuously.
 - **AC**, **Initiative** (from your Dexterity), **Temp HP**, and **Hit Dice** sit below.
 - **Temporary HP** — type it in the Temp HP field. It shows next to your HP and as a purple part of the bar. Damage comes off temporary HP first, and healing doesn't restore it. Typing a new value replaces the old one, since temporary HP doesn't stack.
-- **Death Saves** — tap the success and failure dots to track them.
+- **Death Saves** — tap the success and failure dots to track them. They clear when you regain any hit points.
+- **Rest** — the button at the top of the tab. A **short rest** spends Hit Dice: choose how many, then roll or type the HP you regain. A **long rest** restores HP, spell slots and half your Hit Dice (or all of them, with the 2024 option). Write your Hit Dice like **5d10** so the app can count them.
 
 ## Abilities
 

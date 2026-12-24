@@ -1404,3 +1404,26 @@
 	color: var(--ink-faint);
 	font-style: italic;
 }
+
+/* A GM's at-a-glance numbers on each party card. */
+.vitals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	margin: 0;
+	font-size: 0.8125rem;
+	& > div {
+		display: flex;
+		gap: 0.35rem;
+	}
+	& dt {
+		color: var(--ink-dim);
+	}
+	& dd {
+		margin: 0;
+		color: var(--text);
+	}
+	& [data-alert] dd {
+		color: var(--ember-2);
+	}
+}

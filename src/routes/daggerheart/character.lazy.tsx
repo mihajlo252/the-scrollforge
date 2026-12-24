@@ -10,6 +10,8 @@ import { DiceBoxComponent } from "../../sections/DiceBox";
 import { SheetTabs } from "../../sections/Daggerheart/CharacterProfile/SheetTabs";
 import { SheetTopbar } from "../../sections/Daggerheart/CharacterProfile/SheetTopbar";
 import { LevelUpModal } from "../../sections/Daggerheart/CharacterProfile/LevelUpModal";
+import { RestModal } from "../../sections/Daggerheart/CharacterProfile/RestModal";
+import { useCharacterStore } from "../../zustand/stores";
 import { BoxTrack, HPTrack, DHTraitTile } from "../../sections/Daggerheart/CharacterProfile/Trackers";
 import { TRAIT_NAMES, getClass, spellcastTraits, flattenDescription, defaultVitals, defaultTraits, gearModifiers, featureModifiers, combinedModifiers, formatGearMods } from "../../utilities/daggerheart";
 import { patchCharacter } from "../../utilities/patchCharacter";
@@ -56,6 +58,8 @@ function Vitals() {
 
   const [toggleNotes, setToggleNotes] = useState(false);
   const [toggleDice, setToggleDice] = useState(false);
+  const [toggleRest, setToggleRest] = useState(false);
+  const viewOnly = useCharacterStore((s) => s.viewOnly);
   const [toggleLevelUp, setToggleLevelUp] = useState(false);
   const [levelUpTarget, setLevelUpTarget] = useState<number | undefined>(undefined);
   const openLevelUp = (target?: number) => {
@@ -96,7 +100,10 @@ function Vitals() {
   const featVitalsHint = formatGearMods({ ...feat, traits: {} });
   const armorSlotTotal = Math.max(0, vitals.armorSlots.total + mods.armorScore);
 
-  const persistVitals = (next: DHVitals) => {
+  const persistVitals = (edited: DHVitals) => {
+    // The top bar edits conditions on its own, so take those as stored now.
+    const live = JSON.parse(localStorage.getItem("character") ?? "{}").state?.character?.dhVitals;
+    const next = { ...edited, conditions: live?.conditions ?? edited.conditions };
     setVitals(next);
     patchCharacter(state, { dhVitals: next });
     queueCharacterSave(character.id, { dhVitals: next });
@@ -113,7 +120,7 @@ function Vitals() {
   return (
     <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
       <SheetTabs active="vitals" />
-      <SheetTopbar character={character} onNotes={() => setToggleNotes(true)} onRoll={() => setToggleDice(true)} onLevelUp={openLevelUp} />
+      <SheetTopbar character={character} onNotes={() => setToggleNotes(true)} onRoll={() => setToggleDice(true)} onRest={viewOnly ? undefined : () => setToggleRest(true)} onLevelUp={openLevelUp} />
 
       {/* Traits */}
       <Frame classes="card">
@@ -284,6 +291,7 @@ function Vitals() {
 
       <LevelUpModal character={character} state={state} toggle={toggleLevelUp} targetLevel={levelUpTarget} onClose={() => setToggleLevelUp(false)} />
 
+      <RestModal toggle={toggleRest} closerFunc={setToggleRest} onRested={setVitals} />
       <Popup closerFunc={setToggleNotes} toggle={toggleNotes}>
         <Notes />
       </Popup>

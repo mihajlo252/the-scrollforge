@@ -3,6 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { marked } from "marked";
 import { Frame } from "../components/Frame/Frame";
 import { Popup } from "../components/Popup/Popup";
+import { TabFade } from "../components/TabFade/TabFade";
 import { Icon } from "../components/Primitives";
 import { helpGroups, topicById, topicIdForPath, type HelpTopic } from "./helpTopics";
 import styles from "./HelpCenter.module.css";
@@ -98,11 +99,13 @@ export const HelpCenter = ({
 						<button type="button" className={`button button-ghost short ${styles.backBtn}`} onClick={() => setReading(false)}>
 							<Icon name="back" size={14} /> Topics
 						</button>
+						<TabFade id={active?.id ?? "none"} onSwitched={() => readerRef.current?.scrollTo(0, 0)}>
 						{active ? (
 							<div className={`text-content ${styles.markdown}`} dangerouslySetInnerHTML={{ __html: html }} />
 						) : (
 							<div className={styles.empty}>Select a topic to read.</div>
 						)}
+						</TabFade>
 					</article>
 				</div>
 			</Frame>

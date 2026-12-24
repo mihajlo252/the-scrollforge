@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from "react";
+import { useMemo, useRef, type Dispatch, type SetStateAction } from "react";
 import { marked } from "marked";
 import { Frame } from "../components/Frame/Frame";
 import { Popup } from "../components/Popup/Popup";
+import { TabFade } from "../components/TabFade/TabFade";
 import { Icon } from "../components/Primitives";
 import help from "./HelpCenter.module.css";
 import styles from "./PatchNotes.module.css";
@@ -43,11 +44,6 @@ export const Legal = ({
 	const html = useMemo(() => toHtml(files[`./${tab}.md`] ?? ""), [tab]);
 	const bodyRef = useRef<HTMLDivElement>(null);
 
-	// Each document starts at its top.
-	useEffect(() => {
-		bodyRef.current?.scrollTo(0, 0);
-	}, [tab]);
-
 	return (
 		<Popup closerFunc={closerFunc} toggle={toggle}>
 			<Frame classes={`column-direction ${styles.frame}`}>
@@ -75,9 +71,13 @@ export const Legal = ({
 				<div
 					ref={bodyRef}
 					role="tabpanel"
-					className={`text-content ${help.markdown} ${styles.body}`}
-					dangerouslySetInnerHTML={{ __html: html }}
-				/>
+					className={styles.body}
+				>
+					{/* Each document starts at its top. */}
+					<TabFade id={tab} onSwitched={() => bodyRef.current?.scrollTo(0, 0)}>
+						<div className={`text-content ${help.markdown}`} dangerouslySetInnerHTML={{ __html: html }} />
+					</TabFade>
+				</div>
 				<button type="button" className="button button-primary" onClick={() => closerFunc(false)}>
 					Close
 				</button>

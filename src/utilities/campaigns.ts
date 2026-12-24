@@ -1,4 +1,5 @@
 import { supabase } from "../supabase/supabase";
+import { withUnsaved } from "./unsavedChanges";
 import { toast } from "./toasterSonner";
 
 /* Data access for the Campaigns feature. Mirrors the style of the other
@@ -78,7 +79,18 @@ export const getCharactersByIds = async (ids: string[]): Promise<(Character | Da
 	if (ids.length === 0) return [];
 	const { data, error } = await supabase.from("characters").select("*").in("id", ids);
 	if (error) throw error;
-	return (data ?? []) as (Character | DaggerheartCharacter)[];
+	// My own hero may be among them, with edits still on their way.
+	return withUnsaved((data ?? []) as (Character | DaggerheartCharacter)[]);
+};
+
+/** The part of a character a party card shows, small enough to re-read often. */
+export type PartyVitals = Pick<Character, "id" | "currentHP" | "stats"> & Pick<DaggerheartCharacter, "dhVitals"> & { characterProfile: any };
+
+export const getPartyVitals = async (ids: string[]): Promise<PartyVitals[]> => {
+	if (ids.length === 0) return [];
+	const { data, error } = await supabase.from("characters").select("id,characterProfile,currentHP,stats,dhVitals").in("id", ids);
+	if (error) throw error;
+	return (data ?? []) as unknown as PartyVitals[];
 };
 
 export const setMemberStatus = async (id: string, status: string): Promise<boolean> => {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
 import { Dots, Icon } from "../../components/Primitives";
+import { TabFade } from "../../components/TabFade/TabFade";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { SheetTabs } from "../../sections/DnD/CharacterProfile/SheetTabs";
 import { calculateProficiencyBonus } from "../../utilities/calculateStats";
@@ -229,6 +230,7 @@ function Spells() {
 						</span>
 					</div>
 					<div className={styles.spellListBody}>
+						<TabFade id={levelFilter}>
 						{spells.length === 0 && <div className={styles.spellGroupLabel}>No spells yet — add one.</div>}
 						{[9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((lv) => {
 							const group = filtered.map((s) => ({ s, i: spells.indexOf(s) })).filter(({ s }) => (s.level ?? 0) === lv);
@@ -262,11 +264,13 @@ function Spells() {
 								</div>
 							);
 						})}
+						</TabFade>
 					</div>
 				</Frame>
 
 				{/* Detail */}
 				<Frame classes="card">
+					<TabFade id={sel ? selected : "none"}>
 					{!sel ? (
 						<div className={styles.spellDetailEmpty}>Select a spell to view its details.</div>
 					) : (
@@ -351,6 +355,7 @@ function Spells() {
 							)}
 						</div>
 					)}
+					</TabFade>
 				</Frame>
 			</div>
 

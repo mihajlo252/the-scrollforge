@@ -7,6 +7,8 @@ import { Notes } from "../../Notes";
 import { DiceBoxComponent } from "../../DiceBox";
 import { SheetTabs } from "./SheetTabs";
 import { SheetTopbar } from "./SheetTopbar";
+import { RestModal } from "./RestModal";
+import { useCharacterStore } from "../../../zustand/stores";
 import { LevelUpModal } from "./LevelUpModal";
 import styles from "../../../routes/daggerheart/sheetScreens.module.css";
 import gate from "../../../routes/daggerheart/character.module.css";
@@ -26,6 +28,8 @@ export const SheetShell = ({
 	const character: DaggerheartCharacter | undefined = state?.character;
 	const [toggleNotes, setToggleNotes] = useState(false);
 	const [toggleDice, setToggleDice] = useState(false);
+	const [toggleRest, setToggleRest] = useState(false);
+	const viewOnly = useCharacterStore((s) => s.viewOnly);
 	const [toggleLevelUp, setToggleLevelUp] = useState(false);
 	const [levelUpTarget, setLevelUpTarget] = useState<number | undefined>(undefined);
 
@@ -54,6 +58,7 @@ export const SheetShell = ({
 				character={character}
 				onNotes={() => setToggleNotes(true)}
 				onRoll={() => setToggleDice(true)}
+				onRest={viewOnly ? undefined : () => setToggleRest(true)}
 				onLevelUp={openLevelUp}
 			/>
 
@@ -61,6 +66,8 @@ export const SheetShell = ({
 
 			<LevelUpModal character={character} state={state} toggle={toggleLevelUp} targetLevel={levelUpTarget} onClose={() => setToggleLevelUp(false)} />
 
+			{/* No callback needed: these tabs re-read the character when they next save or render. */}
+			<RestModal toggle={toggleRest} closerFunc={setToggleRest} onRested={() => {}} />
 			<Popup closerFunc={setToggleNotes} toggle={toggleNotes}>
 				<Notes />
 			</Popup>

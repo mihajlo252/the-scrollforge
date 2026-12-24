@@ -15,6 +15,7 @@
 }
 
 .tabsRow {
+	view-transition-name: sheet-tabs;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -368,4 +369,8 @@
 .profAdd :global(.input) {
 	flex: 1;
 	min-width: 0;
+}
+
+:global(main[data-scrolled]) .tabsRow {
+	view-transition-name: none;
 }

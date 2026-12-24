@@ -101,7 +101,9 @@ function EquipmentBody({ character, state }: { character: DaggerheartCharacter; 
   // Equipping armor also updates the derived vitals (Armor Score, slots, thresholds).
   const persistArmor = (next: DHArmor | null) => {
     setArmor(next);
-    const vitals = character.dhVitals;
+    // As stored now: the top bar edits conditions without re-rendering this tab.
+    const live = JSON.parse(localStorage.getItem("character") ?? "{}").state?.character;
+    const vitals: DHVitals | undefined = live?.dhVitals ?? character.dhVitals;
     if (vitals) {
       const score = next?.score ?? 0;
       const updatedVitals: DHVitals = {

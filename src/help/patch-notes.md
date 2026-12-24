@@ -1,3 +1,24 @@
+## 24-12-2026 · Rests, safer saving and a live party
+
+**Both systems**
+
+- **Rest button** - take a short or long rest from the top of your sheet. D&D: spend Hit Dice, or get back HP, spell slots and Hit Dice. Daggerheart: pick your downtime moves and the sheet is updated for you
+- **Safer saving** - if a save fails, your changes stay on your device and are sent again until they arrive, even after you close the app. A notice stays on screen until then
+
+**Game Masters**
+
+- **Live party** - the campaign page follows your players' HP and other key numbers during play, and shows new join requests on its own
+
+**App**
+
+- **Smoother switching** - screens and tabs all over the app now fade from one to the next, the way the campaign tabs did
+- **Back button** - the one at the top now goes back one step instead of always to your profile
+
+**Fix**
+
+- **Death saves** - they stay when you switch tabs, and clear when you regain hit points
+- **Conditions (Daggerheart)** - a condition no longer disappears when you mark HP, Stress or Hope right after adding it
+
 ## 22-12-2026 · Spell slots, legal pages and popups
 
 **Dungeons & Dragons**
