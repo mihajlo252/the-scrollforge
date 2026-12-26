@@ -8,7 +8,7 @@ import styles from "./ReadOnlyBanner.module.css";
 export const ReadOnlyBanner = () => {
 	const navigate = useNavigate();
 	return (
-		<div className={styles.banner}>
+		<div className={`sf-stays ${styles.banner}`}>
 			<span className={styles.icon}>
 				<Icon name="eye" size={16} />
 			</span>

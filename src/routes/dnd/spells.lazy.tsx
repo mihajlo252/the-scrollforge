@@ -1,5 +1,4 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
@@ -144,7 +143,7 @@ function Spells() {
 	const setField = (name: keyof Spell, value: any) => setForm((p) => ({ ...p, [name]: value }));
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+		<section className={styles.page}>
 			<SheetTabs active="spells" />
 
 			{/* Spellcasting + slot rail */}
@@ -193,11 +192,11 @@ function Spells() {
 										data-active={levelFilter === lv ? "" : undefined}
 										onClick={() => setLevelFilter(levelFilter === lv ? "all" : lv)}
 									>
-										<div className="caps" style={{ fontSize: 9 }}>
+										<div className="caps" style={{ fontSize: 12 }}>
 											LV {lv}
 										</div>
 										<Dots total={s.total} filled={s.total - s.used} size={11} color="var(--gold)" />
-										<div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)" }}>
+										<div className="mono" style={{ fontSize: 12, color: "var(--ink-dim)" }}>
 											{s.total - s.used}/{s.total}
 										</div>
 									</button>
@@ -311,7 +310,7 @@ function Spells() {
 									["Components", sel.components],
 								].map(([label, value]) => (
 									<div key={label} className={styles.spellStat}>
-										<div className="caps" style={{ fontSize: 9, marginBottom: 2 }}>
+										<div className="caps" style={{ fontSize: 12, marginBottom: 2 }}>
 											{label}
 										</div>
 										<div className={styles.spellStatVal}>{value || "—"}</div>
@@ -436,7 +435,7 @@ function Spells() {
 							<button type="submit" className="button button-accent stretch">
 								{editIndex === null ? "Add" : "Save"}
 							</button>
-							<button type="button" className="button button-secondary stretch" onClick={() => setShowForm(false)}>
+							<button type="button" className="button button-ghost stretch" onClick={() => setShowForm(false)}>
 								Close
 							</button>
 						</div>
@@ -493,7 +492,7 @@ function Spells() {
 						<button type="button" className="button button-accent stretch" onClick={restoreAll} disabled={!anySpent}>
 							<Icon name="moon" size={12} /> Restore all
 						</button>
-						<button type="button" className="button button-secondary stretch" onClick={() => setShowRestore(false)}>
+						<button type="button" className="button button-ghost stretch" onClick={() => setShowRestore(false)}>
 							Done
 						</button>
 					</div>
@@ -534,12 +533,12 @@ function Spells() {
 						>
 							Save
 						</button>
-						<button type="button" className="button button-secondary stretch" onClick={() => setShowSlotEdit(false)}>
+						<button type="button" className="button button-ghost stretch" onClick={() => setShowSlotEdit(false)}>
 							Close
 						</button>
 					</div>
 				</Frame>
 			</Popup>
-		</motion.section>
+		</section>
 	);
 }

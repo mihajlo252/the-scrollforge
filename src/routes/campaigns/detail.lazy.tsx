@@ -1,6 +1,5 @@
 import { createLazyFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { useUserStore, useCampaignStore, useCharacterStore, useCampaignCacheStore } from "../../zustand/stores";
 import { CharacterCard } from "../../components/CharacterCard/CharacterCard";
 import { Heading, Icon } from "../../components/Primitives";
@@ -237,7 +236,7 @@ function CampaignDetail() {
 	};
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={styles.root}>
+		<section className={styles.root}>
 			<div className={styles.cq}>
 				{/* Identity (sigil + titles) and actions. Side by side on wide
 				    screens; on phones the actions become a top bar (back on the
@@ -491,7 +490,6 @@ function CampaignDetail() {
 						{party.length ? (
 							isDM ? (
 								<SortableGrid
-									animateOnMount
 									items={party}
 									getId={(r) => r.id}
 									onReorder={(next) => setDragOrder(next.map((r) => r.id))}
@@ -559,7 +557,7 @@ function CampaignDetail() {
 				onDelete={destroy}
 				onExitComplete={() => deletedRef.current && navigate({ to: "/campaigns", replace: true })}
 			/>
-		</motion.section>
+		</section>
 	);
 }
 

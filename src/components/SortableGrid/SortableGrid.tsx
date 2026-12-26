@@ -20,7 +20,6 @@ export function SortableGrid<T>({
 	className,
 	itemClassName,
 	renderItem,
-	animateOnMount = false,
 }: {
 	items: T[];
 	getId: (item: T) => string;
@@ -29,9 +28,6 @@ export function SortableGrid<T>({
 	className?: string;
 	itemClassName?: string;
 	renderItem: (item: T) => React.ReactNode;
-	/** Also play the enter animation for items present on first render (lists
-	 *  that mount once their data arrives, e.g. the Campaign screens). */
-	animateOnMount?: boolean;
 }) {
 	const containerRef = useRef<HTMLUListElement>(null);
 	const cellRects = useRef<DOMRect[]>([]);
@@ -65,9 +61,9 @@ export function SortableGrid<T>({
 
 	return (
 		<ul ref={containerRef} className={className}>
-			{/* initial={false} by default → no animation on first mount (calm page
-			    load); additions/removals/reorders still animate. */}
-			<AnimatePresence mode="popLayout" initial={animateOnMount}>
+			{/* initial={false} → no animation on first mount, the items come in
+			    with the page (page-in in index.css); additions/removals/reorders still animate. */}
+			<AnimatePresence mode="popLayout" initial={false}>
 				{items.map((item) => {
 					const id = getId(item);
 					return (

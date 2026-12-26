@@ -1,5 +1,4 @@
 .nav {
-    view-transition-name: app-header;
     anchor-name: --navigation;
     display: flex;
     align-items: center;

@@ -1,5 +1,4 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { SheetTabs } from "../../sections/DnD/CharacterProfile/SheetTabs";
@@ -59,7 +58,7 @@ function Inspiration() {
 	};
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+		<section className={styles.page}>
 			<SheetTabs active="inspiration" />
 
 			{/* Header */}
@@ -117,6 +116,6 @@ function Inspiration() {
 					);
 				})}
 			</div>
-		</motion.section>
+		</section>
 	);
 }

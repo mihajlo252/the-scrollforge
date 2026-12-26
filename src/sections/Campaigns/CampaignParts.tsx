@@ -549,7 +549,7 @@ export const JoinModal = ({
 				<>
 					<SysChip gamemode={campaign.gamemode} />
 					<span>
-						<span className="caps" style={{ fontSize: 10, marginRight: 5 }}>
+						<span className="caps" style={{ fontSize: 12, marginRight: 5 }}>
 							GM
 						</span>
 						{campaign.dmName || "Unknown"}

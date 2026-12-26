@@ -1,6 +1,5 @@
 import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { useCampaignStore, useUserStore } from "../../zustand/stores";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { Icon } from "../../components/Primitives";
@@ -76,7 +75,7 @@ function CampaignActScreen() {
 	);
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={campaignStyles.root}>
+		<section className={campaignStyles.root}>
 			<header className={styles.actHead}>
 				<div className={styles.actHeadMain}>
 					<div className={`eyebrow ${campaignStyles.detEyebrow}`}>
@@ -224,6 +223,6 @@ function CampaignActScreen() {
 					/>
 				</>
 			)}
-		</motion.section>
+		</section>
 	);
 }

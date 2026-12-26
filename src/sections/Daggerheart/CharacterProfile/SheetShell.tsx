@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Frame } from "../../../components/Frame/Frame";
 import { Load } from "../../../components/Load";
 import { Popup } from "../../../components/Popup/Popup";
@@ -52,7 +51,7 @@ export const SheetShell = ({
 	if (!character) return <Load />;
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+		<section className={styles.page}>
 			<SheetTabs active={active} />
 			<SheetTopbar
 				character={character}
@@ -76,6 +75,6 @@ export const SheetShell = ({
 					<DiceBoxComponent />
 				</Frame>
 			</Popup>
-		</motion.section>
+		</section>
 	);
 };

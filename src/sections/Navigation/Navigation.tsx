@@ -77,12 +77,12 @@ export const Navigation = () => {
 		<motion.nav className={styles.nav} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 			<Logo size="100" compact />
 			<div className={styles.menuItems}>
-				<BackButton classes="button button-primary" />
+				<BackButton classes="button" />
 				{/* <button type="button" className="button button-accent" onClick={() => handleRedirect("/chat")}>
 					Chat
 				</button> */}
 				<ThemeToggle />
-				<button type="button" className={`button button-primary ${styles.account}`} onClick={() => setMenu(true)}>
+				<button type="button" aria-label="Account menu" className={`button ${styles.account}`} onClick={() => setMenu(true)}>
 					<Icon name="user" />
 				</button>
 			</div>
@@ -174,7 +174,7 @@ export const Navigation = () => {
 						<button type="submit" className="button button-primary">
 							Yes
 						</button>
-						<button type="button" className="button button-secondary" onClick={() => setOpenSignOut(false)}>
+						<button type="button" className="button button-ghost" onClick={() => setOpenSignOut(false)}>
 							No
 						</button>
 					</div>

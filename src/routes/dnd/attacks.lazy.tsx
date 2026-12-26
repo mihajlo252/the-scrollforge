@@ -1,5 +1,4 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
@@ -78,7 +77,7 @@ function Attacks() {
   const setField = (name: keyof Attack, value: any) => setForm((p) => ({ ...p, [name]: value }));
 
   return (
-    <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+    <section className={styles.page}>
       <SheetTabs active="attacks" />
 
       {/* Header */}
@@ -157,7 +156,7 @@ function Attacks() {
                   ["Type", sel.type],
                 ].map(([label, value]) => (
                   <div key={label} className={styles.spellStat}>
-                    <div className="caps" style={{ fontSize: 9, marginBottom: 2 }}>{label}</div>
+                    <div className="caps" style={{ fontSize: 12, marginBottom: 2 }}>{label}</div>
                     <div className={styles.spellStatVal}>{value || "—"}</div>
                   </div>
                 ))}
@@ -194,11 +193,11 @@ function Attacks() {
               {editIndex !== null && (
                 <button type="button" className="button button-secondary stretch" onClick={() => { deleteAttack(editIndex); setShowForm(false); }}>Delete</button>
               )}
-              <button type="button" className="button button-secondary stretch" onClick={() => setShowForm(false)}>Close</button>
+              <button type="button" className="button button-ghost stretch" onClick={() => setShowForm(false)}>Close</button>
             </div>
           </Frame>
         </form>
       </Popup>
-    </motion.section>
+    </section>
   );
 }

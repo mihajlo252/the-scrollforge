@@ -71,7 +71,7 @@ export const AdvancementPicker = ({
 		const card = cards.find((c) => c.name === selected[id]?.card?.name);
 		return (
 			<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
-				<span className="caps" style={{ fontSize: 10 }}>{label}</span>
+				<span className="caps" style={{ fontSize: 12 }}>{label}</span>
 				<select
 					className="select"
 					value={card?.name ?? ""}
@@ -115,7 +115,7 @@ export const AdvancementPicker = ({
 
 						{active && opt.id === "trait" && (
 							<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
-								<span className="caps" style={{ fontSize: 10 }}>Pick two traits to raise (+1)</span>
+								<span className="caps" style={{ fontSize: 12 }}>Pick two traits to raise (+1)</span>
 								<div className={styles.advSubPills}>
 									{ctx.availableTraits.map((t) => (
 										<button key={t} type="button" className="pill" data-active={choice?.traits?.includes(t) ? "true" : undefined} onClick={() => toggleTrait(opt.id, t)}>
@@ -128,7 +128,7 @@ export const AdvancementPicker = ({
 
 						{active && opt.id === "experience" && (
 							<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
-								<span className="caps" style={{ fontSize: 10 }}>Pick two Experiences to raise (+1)</span>
+								<span className="caps" style={{ fontSize: 12 }}>Pick two Experiences to raise (+1)</span>
 								<div className={styles.advSubPills}>
 									{ctx.experiences.length === 0 && <span className={styles.empty}>No Experiences yet.</span>}
 									{ctx.experiences.map((x, i) => (
@@ -149,7 +149,7 @@ export const AdvancementPicker = ({
 
 						{active && opt.id === "multiclass" && (
 							<div className={styles.advSub} onClick={(e) => e.stopPropagation()}>
-								<span className="caps" style={{ fontSize: 10 }}>Choose a class and one of its domains</span>
+								<span className="caps" style={{ fontSize: 12 }}>Choose a class and one of its domains</span>
 								<select
 									className="select"
 									value={choice?.multiclass?.class ?? ""}

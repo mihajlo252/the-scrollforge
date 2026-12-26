@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion, Reorder } from "framer-motion";
+import { Reorder } from "framer-motion";
 import { useRef, useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
@@ -81,7 +81,7 @@ function TraitsScreen() {
   const setField = (name: keyof TraitItem, value: any) => setForm((p) => ({ ...p, [name]: value }));
 
   return (
-    <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+    <section className={styles.page}>
       <SheetTabs active="traits" />
 
       <div className={styles.traitsGrid}>
@@ -95,12 +95,12 @@ function TraitsScreen() {
           <div className={styles.catList}>
             <button className={styles.catBtn} data-active={activeCat === "all" ? "" : undefined} onClick={() => setActiveCat("all")}>
               <span>All traits</span>
-              <span className="mono" style={{ fontSize: 11, color: "var(--ink-faint)" }}>{traits.length}</span>
+              <span className="mono" style={{ fontSize: 12, color: "var(--ink-faint)" }}>{traits.length}</span>
             </button>
             {categories.map((cat) => (
               <button key={cat} className={styles.catBtn} data-active={activeCat === cat ? "" : undefined} onClick={() => setActiveCat(cat)}>
                 <span>{cat}</span>
-                <span className="mono" style={{ fontSize: 11, color: "var(--ink-faint)" }}>{traits.filter((t) => t.category === cat).length}</span>
+                <span className="mono" style={{ fontSize: 12, color: "var(--ink-faint)" }}>{traits.filter((t) => t.category === cat).length}</span>
               </button>
             ))}
           </div>
@@ -146,12 +146,12 @@ function TraitsScreen() {
             <textarea className="textarea" placeholder="Description" rows={5} value={form.text} onChange={(e) => setField("text", e.target.value)} />
             <div className={styles.formRow}>
               <button type="submit" className="button button-accent stretch">{editIndex === null ? "Add" : "Save"}</button>
-              <button type="button" className="button button-secondary stretch" onClick={() => setShowForm(false)}>Close</button>
+              <button type="button" className="button button-ghost stretch" onClick={() => setShowForm(false)}>Close</button>
             </div>
           </Frame>
         </form>
       </Popup>
-    </motion.section>
+    </section>
   );
 }
 
@@ -167,10 +167,10 @@ const TraitCard = ({ t, onEdit, onDelete }: { t: TraitItem; onEdit: () => void; 
             <div className={styles.traitName}>{t.name}</div>
             {t.sub && <div className={styles.traitSub}>— {t.sub}</div>}
             {(t.chips ?? []).map((c) => (
-              <span key={c} className={`chip ${c.toLowerCase().includes("drawback") ? "chip-ember" : "chip-gold"}`} style={{ fontSize: 11 }}>{c}</span>
+              <span key={c} className={`chip ${c.toLowerCase().includes("drawback") ? "chip-ember" : "chip-gold"}`} style={{ fontSize: 12 }}>{c}</span>
             ))}
           </div>
-          <div className="caps" style={{ fontSize: 10, color: "var(--ink-faint)", marginTop: 3 }}>{t.category}</div>
+          <div className="caps" style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 3 }}>{t.category}</div>
         </div>
         <span className={`sf-icon-btn ${styles.traitChevron}`} style={{ width: 32, height: 32, transform: open ? "rotate(180deg)" : "none" }}>
           <Icon name="chev_d" size={12} />

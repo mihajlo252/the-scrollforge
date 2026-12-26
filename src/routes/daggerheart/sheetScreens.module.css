@@ -21,7 +21,7 @@
 	gap: 0.85rem;
 }
 .sectionTitle {
-	font-size: 11px;
+	font-size: 12px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--gold-deep);
@@ -38,7 +38,7 @@
 	color: var(--text);
 }
 .bigStatLabel {
-	font-size: 11px;
+	font-size: 12px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--ink-dim);
@@ -55,13 +55,13 @@
 	gap: 2px;
 }
 .subLabel {
-	font-size: 11px;
+	font-size: 12px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ink-dim);
 }
 .subHint {
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-faint);
 }
 .monoVal {
@@ -160,7 +160,7 @@
 	font-size: 1.4rem;
 }
 .tierStepL {
-	font-size: 9px;
+	font-size: 12px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
@@ -230,7 +230,7 @@
 	display: flex;
 	gap: 0.4rem;
 	align-items: center;
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-dim);
 }
 .advDesc {
@@ -435,7 +435,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.4rem;
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-dim);
 }
 .empty {
@@ -514,7 +514,7 @@
 	gap: 6px;
 }
 .goldLabel {
-	font-size: 10px;
+	font-size: 12px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ink-dim);

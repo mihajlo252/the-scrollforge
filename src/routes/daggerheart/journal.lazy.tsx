@@ -115,7 +115,7 @@ function JournalBody({ character, state, openLevelUp }: { character: Daggerheart
       <Frame classes="card">
         <div className="card-hdr">
           <div className="card-title">{profile.name}</div>
-          <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+          <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>
             LV {level} · {profile.ancestry} {profile.community} · {profile.class}{subclass ? ` (${subclass.name})` : ""}
             {multiclass ? ` / ${multiclass.class}` : ""}
           </span>
@@ -170,7 +170,7 @@ function JournalBody({ character, state, openLevelUp }: { character: Daggerheart
             <textarea className="textarea" rows={4} placeholder="Your answer" value={bioForm.a} onChange={(e) => setBioForm({ ...bioForm, a: e.target.value })} />
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <button type="submit" className="button button-accent stretch">{bioEdit?.index === null ? "Add" : "Save"}</button>
-              <button type="button" className="button button-secondary stretch" onClick={() => setBioEdit(null)}>Close</button>
+              <button type="button" className="button button-ghost stretch" onClick={() => setBioEdit(null)}>Close</button>
             </div>
           </Frame>
         </form>

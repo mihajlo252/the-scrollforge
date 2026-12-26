@@ -37,7 +37,7 @@
 	--panel: #15131e;
 	--panel-2: #1d1a28;
 	--ink-dim: #b9ae93;
-	--ink-faint: #7a7160;
+	--ink-faint: #9c927c;
 	--rule: #2a2636;
 	--rule-2: #3a3346;
 	--gold: #c9a24a;
@@ -73,7 +73,7 @@
 	--panel: #f4ead5;
 	--panel-2: #ece1c6;
 	--ink-dim: #5a4a35;
-	--ink-faint: #8a7a5f;
+	--ink-faint: #6b5c42;
 	--rule: #c9b88f;
 	--rule-2: #b29f72;
 	--gold: #8a6b2d;
@@ -88,6 +88,14 @@
 	--paper-tint: rgba(138, 107, 45, 0.06);
 	--shadow-1: 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(60, 40, 10, 0.12);
 	--shadow-2: 0 2px 0 rgba(255, 255, 255, 0.5), 0 18px 40px rgba(60, 40, 10, 0.18);
+}
+
+/* Modern digits: the heading font draws old-style ones, where 1 looks like I
+   and 0 like o. On everything, because form controls reset it. */
+*,
+*::before,
+*::after {
+	font-variant-numeric: lining-nums;
 }
 
 html {
@@ -258,59 +266,24 @@ ul {
 	list-style: none;
 }
 
-/* ── Screen transitions ──────────────────────────────────────
-   The router starts a view transition on every change of screen (main.tsx).
-   Only the content moves: up and out, then the new one rises in, like the tabs
-   inside a page (components/TabFade). Whatever has a name of its own stays
-   where it is: the header, the sheet tabs, the Daggerheart top bar. */
-::view-transition {
-	pointer-events: none;
-}
-::view-transition-group(*) {
-	animation-duration: 0.25s;
-}
-::view-transition-group(app-header),
-::view-transition-group(toasts) {
-	z-index: 1;
-}
-::view-transition-old(root) {
-	display: none;
-}
-::view-transition-new(root) {
-	animation: none;
-}
-::view-transition-old(screen) {
-	animation: screen-out 0.16s ease-in both;
-}
-::view-transition-new(screen) {
-	animation: screen-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
-}
-/* A named part that only one of the two screens has goes with that screen. */
-::view-transition-old(*):only-child {
-	animation: screen-out 0.16s ease-in both;
-}
-::view-transition-new(*):only-child {
-	animation: screen-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
-}
-@keyframes screen-out {
-	to {
-		opacity: 0;
-		transform: translateY(-6px);
-	}
-}
-@keyframes screen-in {
+/* ── Opening a page ──────────────────────────────────────────
+   The one animation for it: every page fades in and up. The page holder in
+   routes/__root.tsx is made anew for each page, so this plays every time. */
+@keyframes page-in {
 	from {
-		opacity: 0;
-		transform: translateY(10px);
+		/* Not 0: a browser skips drawing what can't be seen, and would then be
+		   busy with that while the page should already be fading in. */
+		opacity: 0.01;
+		translate: 0 12px;
 	}
 }
-[data-sonner-toaster] {
-	view-transition-name: toasts;
+.page-in:not(:has(.sf-sheet-bar)),
+/* A character sheet has parts fixed to the screen (the tabs on phones, the Roll
+   switch). Moving the whole page would tear those loose, so its parts move. */
+.page-in > :has(> .sf-sheet-bar) > * {
+	animation: page-in 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-@media (prefers-reduced-motion: reduce) {
-	::view-transition-group(*),
-	::view-transition-old(*),
-	::view-transition-new(*) {
-		animation: none !important;
-	}
+/* From one tab of a sheet to another, what both have stays where it is. */
+.page-in.tab-switch .sf-stays {
+	animation: none;
 }

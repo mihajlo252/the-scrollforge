@@ -2,7 +2,6 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { sendTicket } from "../utilities/sendTickets";
 import { getUserFromLocal } from "../utilities/getUserFromLocal";
-import { motion } from "framer-motion";
 import { toast } from "../utilities/toasterSonner";
 import { Popup } from "../components/Popup/Popup";
 import { Frame } from "../components/Frame/Frame";
@@ -52,7 +51,7 @@ function Tickets() {
   };
 
   return (
-    <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+    <main className={styles.page}>
       <Frame classes={styles.card}>
         <Heading size={26} align="center">All feedback is greatly appreciated</Heading>
         <form className={styles.form} onSubmit={(e) => handleSubmit(e)}>
@@ -100,6 +99,6 @@ function Tickets() {
       <Popup closerFunc={setOpenTicketLog} toggle={openTicketLog}>
         <TicketLog />
       </Popup>
-    </motion.main>
+    </main>
   );
 }

@@ -3,7 +3,6 @@
    (flex scroll containers drop the trailing padding). scrollbar-gutter keeps
    the layout from shifting when the scrollbar appears/disappears. */
 .main {
-    view-transition-name: screen;
     flex: 1;
     min-height: 0;
     overflow-y: auto;

@@ -6,7 +6,7 @@ Advancing a level in Daggerheart is handled by the **level-up flow**.
 
 Any of these start it:
 
-- The **Level Up** button on the **Vitals** top bar or the **Character** (journal) tab's Advancement card.
+- The **Level Up** button beside your level in the top bar or the **Character** (journal) tab's Advancement card.
 - Typing a **higher number** into the **LV** field on the top bar. If you jump several levels at once, the flow walks you through each level's choices one step at a time.
 
 ## What a level grants
