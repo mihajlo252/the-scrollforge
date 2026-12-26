@@ -11,7 +11,6 @@ import './global.css'
 // Import the generated route tree  
 import { routeTree } from './routeTree.gen'
 
-import { allowClicksDuringTransitions } from './utilities/screenTransitions'
 import { takeRecoveryRedirect } from './utilities/passwordReset'
 import { useUserStore } from './zustand/stores'
 
@@ -25,16 +24,9 @@ const createAppRouter = () =>
     history: createHashHistory(),
     defaultPreload: "intent",
     defaultPreloadDelay: 50,
-    // Fades between screens (styled in index.css). Only for a real change of
-    // screen, not the first load.
-    defaultViewTransition: {
-      types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged ? ["screen"] : false),
-    },
   })
 
 const queryClient = new QueryClient()
-
-allowClicksDuringTransitions()
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {

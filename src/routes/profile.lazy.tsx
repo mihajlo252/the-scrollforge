@@ -164,7 +164,7 @@ function Profile() {
 						{user?.user_metadata.username}
 					</h1>
 					<div className="side-by-side">
-						<button type="button" className="button button-primary" onClick={() => handleRedirect("/campaigns")}>
+						<button type="button" className="button button-ghost" onClick={() => handleRedirect("/campaigns")}>
 							<Icon name="crown" size={16} /> Campaigns
 						</button>
 						<button type="button" onClick={() => setOpenCreateCharacter(true)} className="button button-primary">

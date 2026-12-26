@@ -1,6 +1,6 @@
 .avatar {
 	--_transition-duration: 0.7s;
-	--_img-width: clamp(20px, 10vw, 5rem);
+	--_img-width: 5rem;
 	position: relative;
 	display: grid;
 	place-items: center;

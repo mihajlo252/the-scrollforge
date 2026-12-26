@@ -243,7 +243,7 @@
 }
 .spellItemSchool {
 	display: block;
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-faint);
 }
 .spellItemTags {
@@ -258,7 +258,7 @@
 .spellTag {
 	height: 20px;
 	padding: 0 8px;
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 }
 
 .spellDetail {
@@ -586,7 +586,7 @@
 	font-size: 14px;
 }
 .equippedSub {
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-faint);
 }
 .invToolbar {
@@ -606,7 +606,7 @@
 	gap: 12px;
 	padding: 10px 16px;
 	color: var(--ink-faint);
-	font-size: 10px;
+	font-size: 12px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	border-bottom: 1px solid var(--rule);
@@ -620,17 +620,15 @@
 	border-bottom: 1px solid var(--rule);
 	transition: background 120ms ease;
 
-	> div:last-of-type {
-		grid-column: span 2;
-		order: 7;
-	}
 	button {
 		place-self: end;
 	}
 }
 .invItemInfo {
 	display: grid;
-	grid-template-columns: repeat(4, 1fr);
+	grid-template-columns: 1.4fr 1fr 1fr 28px;
+	gap: 8px;
+	align-items: center;
 	@media (max-width: 767px) {
 		/* display: flex; */
 		justify-content: space-between;
@@ -651,6 +649,7 @@
 	color: var(--ink);
 }
 .invItemSub {
+	grid-column: 1 / -1;
 	font-size: 15px;
 	color: var(--ink-faint);
 }
@@ -661,7 +660,7 @@
 	min-width: 0;
 }
 .equippedTag {
-	font-size: 10px;
+	font-size: 12px;
 	color: var(--gold-deep);
 	margin-left: 6px;
 	letter-spacing: 0.12em;
@@ -752,7 +751,7 @@
 	padding: 0;
 }
 .inspCost {
-	font-size: 11px;
+	font-size: 12px;
 	color: var(--ink-faint);
 }
 

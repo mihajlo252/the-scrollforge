@@ -166,7 +166,7 @@ export const LevelUpModal = ({
 							<Icon name="crown" size={14} /> {saving ? "Advancing…" : `Advance to LV ${newLevel}`}
 						</button>
 					)}
-					<button type="button" className="button button-secondary stretch" onClick={handleClose}>Close</button>
+					<button type="button" className="button button-ghost stretch" onClick={handleClose}>Close</button>
 				</div>
 			</Frame>
 		</Popup>

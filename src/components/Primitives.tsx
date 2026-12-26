@@ -200,6 +200,12 @@ export const Icon = ({
 				<path d="M21 3v5h-5" />
 			</>
 		),
+		info: (
+			<>
+				<circle cx="12" cy="12" r="9" />
+				<path d="M12 11v5M12 7.5v.5" />
+			</>
+		),
 		help: (
 			<>
 				<circle cx="12" cy="12" r="9" />

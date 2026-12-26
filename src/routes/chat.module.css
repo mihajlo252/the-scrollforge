@@ -120,7 +120,7 @@
 	margin-bottom: 0.25rem;
 }
 .sysLabel {
-	font-size: 0.7rem;
+	font-size: 0.75rem;
 	color: var(--ink-faint);
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
@@ -156,12 +156,12 @@
 	color: var(--accent);
 }
 .msgMe {
-	font-size: 0.7rem;
+	font-size: 0.75rem;
 	color: var(--ink-faint);
 }
 .msgTime {
 	font-family: var(--mono), monospace;
-	font-size: 0.7rem;
+	font-size: 0.75rem;
 	color: var(--ink-faint);
 }
 .bubble {

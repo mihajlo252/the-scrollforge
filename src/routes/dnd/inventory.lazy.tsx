@@ -1,5 +1,4 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Popup } from "../../components/Popup/Popup";
@@ -97,7 +96,7 @@ function InventoryScreen() {
 	const setField = (name: keyof InventoryItem, value: any) => setForm((p) => ({ ...p, [name]: value }));
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+		<section className={styles.page}>
 			<SheetTabs active="inventory" />
 
 			<div className={styles.invGrid}>
@@ -118,7 +117,7 @@ function InventoryScreen() {
 										disabled={viewOnly}
 										onChange={(e) => persistCurrency({ ...currency, [key]: parseInt(e.target.value) || 0 })}
 									/>
-									<div className="caps" style={{ fontSize: 9 }}>
+									<div className="caps" style={{ fontSize: 12 }}>
 										{key.toUpperCase()}
 									</div>
 								</div>
@@ -303,13 +302,13 @@ function InventoryScreen() {
 									Delete
 								</ConfirmButton>
 							)}
-							<button type="button" className="button button-secondary stretch" onClick={() => setShowForm(false)}>
+							<button type="button" className="button button-ghost stretch" onClick={() => setShowForm(false)}>
 								Close
 							</button>
 						</div>
 					</Frame>
 				</form>
 			</Popup>
-		</motion.section>
+		</section>
 	);
 }

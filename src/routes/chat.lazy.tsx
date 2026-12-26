@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { getUserFromLocal } from "../utilities/getUserFromLocal";
 import { toast } from "../utilities/toasterSonner";
 import { Frame } from "../components/Frame/Frame";
-import { motion } from "framer-motion";
 import { Popup } from "../components/Popup/Popup";
 import { Icon } from "../components/Primitives";
 import styles from "./chat.module.css";
@@ -202,7 +201,7 @@ function Chat() {
 	const activeRoomName = myRooms.find((room) => room.id === chatRoom)?.name;
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={styles.page}>
+		<section className={styles.page}>
 			<div className={styles.chatGrid}>
 				{/* Parties rail */}
 				<Frame classes={styles.rooms}>
@@ -307,7 +306,7 @@ function Chat() {
 				<Frame classes={styles.popupCard}>
 					<div className={styles.popupHeader}>
 						<h3 className="card-title">Active Members</h3>
-						<button type="button" className="button button-secondary short" onClick={() => setSeeActiveUsers(false)}>
+						<button type="button" className="button button-ghost short" onClick={() => setSeeActiveUsers(false)}>
 							Close
 						</button>
 					</div>
@@ -339,7 +338,7 @@ function Chat() {
 							<button type="submit" className="button button-accent stretch" disabled={isSubmitting}>
 								Create Party
 							</button>
-							<button type="button" className="button button-secondary stretch" onClick={() => setOpenCreateParty(false)}>
+							<button type="button" className="button button-ghost stretch" onClick={() => setOpenCreateParty(false)}>
 								Cancel
 							</button>
 						</div>
@@ -351,7 +350,7 @@ function Chat() {
 				<Frame classes={styles.popupCard}>
 					<div className={styles.popupHeader}>
 						<h3 className="card-title">Join a Party</h3>
-						<button type="button" className="button button-secondary short" onClick={() => setOpenAllParties(false)}>
+						<button type="button" className="button button-ghost short" onClick={() => setOpenAllParties(false)}>
 							Close
 						</button>
 					</div>
@@ -368,6 +367,6 @@ function Chat() {
 					</div>
 				</Frame>
 			</Popup>
-		</motion.section>
+		</section>
 	);
 }

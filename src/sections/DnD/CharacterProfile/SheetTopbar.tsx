@@ -56,9 +56,8 @@ export const SheetTopbar = ({
 							<Icon name="rest" size={14} /> Rest
 						</button>
 					)}
-					<div className={styles.vDivider} />
-					<button className="button button-primary" onClick={onRoll} type="button">
-						<Icon name="dice" size={14} /> Roll
+					<button className="button button-ghost" onClick={onRoll} type="button" title="Roll any dice you like">
+						<Icon name="d20" size={14} /> Dice
 					</button>
 				</div>
 			</div>

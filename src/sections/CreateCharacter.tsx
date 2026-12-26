@@ -66,7 +66,7 @@ export const CreateCharacter = ({
 							</button>
 							<button
 								type="button"
-								className="button button-secondary stretch"
+								className="button button-ghost stretch"
 								onClick={() => {
 									setGameMode("");
 									setOpenCreateCharacter(false);

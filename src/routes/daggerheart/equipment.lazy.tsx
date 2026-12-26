@@ -31,7 +31,7 @@ const WeaponCard = ({ w, label, onEdit }: { w: DHWeapon | null; label: string; o
   return (
     <div className={styles.weaponMini}>
       <div className={styles.weaponMiniHead}>
-        <span className="caps" style={{ fontSize: 9 }}>{label}</span>
+        <span className="caps" style={{ fontSize: 12 }}>{label}</span>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
           {w && <span className="mono" style={{ color: "var(--gold-2)", fontSize: 13 }}>{w.damage}</span>}
           {onEdit && (
@@ -339,7 +339,7 @@ function EquipmentBody({ character, state }: { character: DaggerheartCharacter; 
             <textarea className="textarea" rows={2} placeholder="Note (optional)" value={itemForm.note} onChange={(e) => setItemForm({ ...itemForm, note: e.target.value })} />
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <button type="submit" className="button button-accent stretch">{itemIndex === null ? "Add" : "Save"}</button>
-              <button type="button" className="button button-secondary stretch" onClick={() => setItemOpen(false)}>Close</button>
+              <button type="button" className="button button-ghost stretch" onClick={() => setItemOpen(false)}>Close</button>
             </div>
           </Frame>
         </form>

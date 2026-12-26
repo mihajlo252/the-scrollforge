@@ -807,7 +807,7 @@ export const ForgeHero = ({ onCancel, onCreated }: { onCancel: () => void; onCre
 
 				{/* Footer nav */}
 				<div className={styles.nav}>
-					<button type="button" className="button button-secondary" onClick={onCancel}>
+					<button type="button" className="button button-ghost" onClick={onCancel}>
 						Cancel
 					</button>
 					<span className={styles.stepProgress}>

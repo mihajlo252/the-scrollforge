@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Frame } from "../../../components/Frame/Frame";
 import { Popup } from "../../../components/Popup/Popup";
 import { Icon } from "../../../components/Primitives";
-import { calculatePassivePerception, calculateProficiencyBonus } from "../../../utilities/calculateStats";
 import { Capitalize } from "../../../utilities/capitalize";
 import { patchCharacter } from "../../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../../utilities/autosaveCharacter";
@@ -21,23 +20,8 @@ const GROUPS: { key: keyof Defenses; label: string; options: string[] }[] = [
 ];
 
 export const DefensesCard = ({ character }: { character: Character }) => {
-	const {
-		characterProfile: { level },
-		stats: {
-			primaryStats: { wis, int },
-			skillProficiency: { perception, investigation, insight },
-		},
-	} = character;
-	const proficiencyBonus = parseInt(calculateProficiencyBonus({ level }) || "0");
 	const [defenses, setDefenses] = useState<Defenses>(character.stats.defenses ?? {});
 	const [editing, setEditing] = useState(false);
-
-	const rows = [
-		{ label: "Passive Perception", value: calculatePassivePerception({ stat: wis, proficiencyBonus, proficiency: perception }) },
-		{ label: "Passive Investigation", value: calculatePassivePerception({ stat: int, proficiencyBonus, proficiency: investigation }) },
-		{ label: "Passive Insight", value: calculatePassivePerception({ stat: wis, proficiencyBonus, proficiency: insight }) },
-		{ label: "Proficiency", value: `+${proficiencyBonus}` },
-	];
 
 	// Stored in `stats.defenses`; read the freshest copy so other cards' edits survive.
 	const toggle = (key: keyof Defenses, option: string) => {
@@ -50,42 +34,28 @@ export const DefensesCard = ({ character }: { character: Character }) => {
 		queueCharacterSave(character.id, { stats });
 	};
 
-	const filled = GROUPS.filter((g) => (defenses[g.key] ?? []).length > 0);
-
 	return (
 		<Frame classes="card">
 			<div className="card-hdr">
-				<div className="card-title">Senses &amp; Defenses</div>
+				<div className="card-title">Defenses</div>
 				<button type="button" className="sf-icon-btn" style={{ width: 28, height: 28 }} onClick={() => setEditing(true)} aria-label="Edit resistances and immunities">
 					<Icon name="edit" size={12} />
 				</button>
 			</div>
-			<div className={`card-body ${styles.kvList}`}>
-				{rows.map((r) => (
-					<div key={r.label} className={styles.kv}>
-						<span className="caps">{r.label}</span>
-						<span className={styles.kvVal}>{r.value}</span>
+			<div className={`card-body ${styles.groupGrid}`}>
+				{GROUPS.map((g) => (
+					<div key={g.key} className={styles.defGroup}>
+						<span className="caps">{g.label}</span>
+						<div className={styles.defChips}>
+							{!(defenses[g.key] ?? []).length && <span className={styles.none}>None</span>}
+							{(defenses[g.key] ?? []).map((o) => (
+								<span key={o} className={`chip ${g.key === "vulnerabilities" ? "chip-ember" : "chip-gold"}`}>
+									{Capitalize(o)}
+								</span>
+							))}
+						</div>
 					</div>
 				))}
-				<div className={styles.defList}>
-					{filled.length === 0 && (
-						<div className="sf-resource-note">
-							<Icon name="shield" size={12} /> No resistances or immunities. Use the edit button to add them.
-						</div>
-					)}
-					{filled.map((g) => (
-						<div key={g.key} className={styles.defGroup}>
-							<span className="caps">{g.label}</span>
-							<div className={styles.defChips}>
-								{(defenses[g.key] ?? []).map((o) => (
-									<span key={o} className={`chip ${g.key === "vulnerabilities" ? "chip-ember" : "chip-gold"}`}>
-										{Capitalize(o)}
-									</span>
-								))}
-							</div>
-						</div>
-					))}
-				</div>
 			</div>
 
 			<Popup closerFunc={setEditing} toggle={editing}>

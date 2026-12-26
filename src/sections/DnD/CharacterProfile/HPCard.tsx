@@ -5,6 +5,7 @@ import { calculateModifiers } from "../../../utilities/calculateStats";
 import { patchCharacter } from "../../../utilities/patchCharacter";
 import { queueCharacterSave } from "../../../utilities/autosaveCharacter";
 import { hitDicePools } from "../../../utilities/dndRest";
+import { SpeedRow } from "./SpeedRow";
 import { useHoldRepeat } from "../../../hooks/useHoldRepeat";
 import styles from "./sheet.module.css";
 
@@ -204,9 +205,11 @@ export const HPCard = ({ character }: { character: Character }) => {
 							value={characterHitDice ?? ""}
 							onChange={(e) => handleStatChange(e, setCharacterHitDice)}
 						/>
-						{diceLeft && <span style={{ fontSize: 11, color: "var(--ink-dim)" }}>{diceLeft} left</span>}
+						{diceLeft && <span style={{ fontSize: 12, color: "var(--ink-dim)" }}>{diceLeft} left</span>}
 					</div>
 				</div>
+
+				<SpeedRow character={character} />
 
 				<div className={styles.deathRow}>
 					<span className="caps" style={{ color: "var(--ember-2)" }}>

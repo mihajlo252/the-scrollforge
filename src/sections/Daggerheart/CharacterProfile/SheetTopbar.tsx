@@ -85,7 +85,7 @@ export const SheetTopbar = ({
 	};
 
 	return (
-		<Frame classes={styles.topFrame}>
+		<Frame classes={`sf-stays ${styles.topFrame}`}>
 			<div className={styles.topbar}>
 				<div className={styles.avatar}>{initial}</div>
 				<div className={styles.identity}>
@@ -105,16 +105,18 @@ export const SheetTopbar = ({
 							title="Set level — raising it lets you choose each new level's advancements"
 						/>
 						<span className="chip chip-gold">Tier {tier}</span>
+						{onLevelUp && (
+							<button className={`pill ${styles.barPill}`} onClick={() => onLevelUp()} type="button">
+								<Icon name="crown" size={12} /> Level Up
+							</button>
+						)}
 						<span>
-							· {characterProfile.ancestry} {characterProfile.community} · {characterProfile.class}
-							{subclass ? ` (${subclass.name})` : ""} ·
+							{characterProfile.ancestry} {characterProfile.community} · {characterProfile.class}
+							{subclass ? ` (${subclass.name})` : ""}
 						</span>
 					</div>
 				</div>
 				<div className={styles.topActions}>
-					<button className="button button-ghost" onClick={downloadSheet} disabled={downloading} type="button" title="Download a printable, filled-out character sheet">
-						<Icon name="download" size={14} /> {downloading ? "PDF…" : "PDF"}
-					</button>
 					<button className="button button-ghost" onClick={onNotes} type="button">
 						<Icon name="book" size={14} /> Notes
 					</button>
@@ -123,13 +125,8 @@ export const SheetTopbar = ({
 							<Icon name="rest" size={14} /> Rest
 						</button>
 					)}
-					{onLevelUp && (
-						<button className="button button-secondary" onClick={() => onLevelUp?.()} type="button">
-							<Icon name="crown" size={14} /> Level Up
-						</button>
-					)}
-					<button className="button button-primary" onClick={onRoll} type="button">
-						<Icon name="dice" size={14} /> Roll
+					<button className="button button-ghost" onClick={onRoll} type="button" title="Roll any dice you like">
+						<Icon name="d20" size={14} /> Dice
 					</button>
 				</div>
 
@@ -159,10 +156,13 @@ export const SheetTopbar = ({
 							<button type="submit" className="sf-icon-btn"><Icon name="check" size={14} /></button>
 						</form>
 					) : (
-						<button type="button" className="pill" onClick={() => setAdding(true)}>
-							<Icon name="plus" size={12} /> Add Condition
+						<button type="button" className={`pill ${styles.barPill}`} onClick={() => setAdding(true)} aria-label="Add condition">
+							<Icon name="plus" size={12} /> Add
 						</button>
 					)}
+					<button className={`pill ${styles.barPill} ${styles.pdf}`} onClick={downloadSheet} disabled={downloading} type="button" title="Download a printable, filled-out character sheet">
+						<Icon name="download" size={12} /> {downloading ? "Preparing…" : "PDF"}
+					</button>
 				</div>
 			</div>
 		</Frame>

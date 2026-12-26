@@ -219,7 +219,7 @@ function DomainsBody({ character, state }: { character: DaggerheartCharacter; st
             </>
           )}
 
-          <button type="button" className="button button-secondary stretch" onClick={() => setShowAdd(false)} style={{ marginTop: "0.5rem" }}>Close</button>
+          <button type="button" className="button button-ghost stretch" onClick={() => setShowAdd(false)} style={{ marginTop: "0.5rem" }}>Close</button>
         </Frame>
       </Popup>
     </>

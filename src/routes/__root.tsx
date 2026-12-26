@@ -1,5 +1,4 @@
 import { createRootRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigation } from "../sections/Navigation/Navigation";
 import { ErrComp } from "../components/ErrComp/ErrComp";
@@ -8,9 +7,22 @@ import { SaveStatus } from "../components/SaveStatus/SaveStatus";
 import styles from "../routeStyles/root.module.css";
 import { useUserStore } from "../zustand/stores";
 import { RESET_PASSWORD_PATH } from "../utilities/passwordReset";
+import { usePageReplays } from "../utilities/replayPage";
 import { PopupLayerContext } from "../components/Popup/popupLayer";
 
-const hasViewTransitions = "startViewTransition" in document;
+/** The sheet (dnd or daggerheart) that is open, if any. */
+let openSheet: string | undefined;
+
+/** Holds one page. Keyed by its path, so each page gets a new one and the
+ *  animation in index.css (page-in) plays. */
+const Page = ({ pathname, className, children }: { pathname: string; className: string; children: React.ReactNode }) => {
+	const sheet = pathname.match(/^\/(dnd|daggerheart)\//)?.[1];
+	const [tabSwitch] = useState(() => !!sheet && sheet === openSheet);
+	useEffect(() => {
+		openSheet = sheet;
+	}, [sheet]);
+	return <div className={`page-in ${tabSwitch ? "tab-switch" : ""} ${className}`}>{children}</div>;
+};
 
 export const Route = createRootRoute({
 	component: Root,
@@ -20,9 +32,9 @@ export const Route = createRootRoute({
 
 function Root() {
 	const { user: id } = useUserStore();
-	// The screen being shown. `location` is already the next one while that loads,
-	// which would restart the screen we're leaving just before it fades out.
+	// The page being shown. `location` is already the next one while that loads.
 	const pathname = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname });
+	const replays = usePageReplays((s) => s.count);
 	const mainRef = useRef<HTMLElement>(null);
 	// Where page popups render (see popupLayer.ts). Set once the layer mounts.
 	const [popupLayer, setPopupLayer] = useState<HTMLDivElement | null>(null);
@@ -56,27 +68,19 @@ function Root() {
 				<main
 					ref={mainRef}
 					className={`${styles.main}`}
-					// Scrolled away, the sheet tabs fade with the screen instead of
-					// sliding back in behind the header (see sheet.module.css).
-					onScroll={(e) => e.currentTarget.toggleAttribute("data-scrolled", e.currentTarget.scrollTop > 4)}
 				>
-					{/* Browsers with view transitions fade between screens by
-					    themselves (see index.css). For the rest, keying by pathname
-					    replays a fade + slide on each navigation. */}
-					<motion.div
-						key={pathname}
+					<Page
+						key={`${pathname} ${replays}`}
+						pathname={pathname}
 						className={`${styles.pageWrap} ${(pathname === "/" || pathname === RESET_PASSWORD_PATH) && styles.loginPageWrap}`}
-						initial={hasViewTransitions ? false : { opacity: 0, y: 12 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
 					>
 						<Outlet />
-					</motion.div>
+					</Page>
 				</main>
 			</PopupLayerContext.Provider>
 			<div ref={setPopupLayer} className={styles.popupLayer} />
 			{id && <SaveStatus />}
-			<Toaster theme="dark" />
+			<Toaster theme="dark" offset={{ bottom: "var(--toast-bottom, 24px)" }} mobileOffset={{ bottom: "var(--toast-bottom, 16px)" }} />
 		</>
 	);
 }

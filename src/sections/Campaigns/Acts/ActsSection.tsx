@@ -52,7 +52,6 @@ export const ActsSection = ({ campaign, isDM, canRead }: { campaign: Campaign; i
 				/>
 			) : isDM ? (
 				<SortableGrid
-					animateOnMount
 					items={shown}
 					getId={(a) => a.id}
 					onReorder={setDragOrder}

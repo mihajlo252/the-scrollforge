@@ -1,5 +1,4 @@
 .tabsRow {
-	view-transition-name: sheet-tabs;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -7,8 +6,6 @@
 
 /* ── Topbar ─────────────────────────────────────────────── */
 .topFrame {
-	/* On every Daggerheart tab, so it stays put when switching. */
-	view-transition-name: sheet-topbar;
 	--_padding: 1rem;
 }
 .topbar {
@@ -57,18 +54,26 @@
 	color: var(--gold-2);
 }
 .topActions {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	flex-wrap: wrap;
+	display: flex;
 	align-items: center;
-	justify-content: flex-end;
 	gap: 0.5rem;
-	width: 30%;
 }
-.vDivider {
-	width: 1px;
-	height: 40px;
-	background: var(--rule);
+/* Things you do now and then: Level Up by the level, PDF at the end of the bar. */
+.barPill {
+	position: relative;
+	white-space: nowrap;
+	/* A bigger area to tap than it looks. */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: -8px 0;
+	}
+	& svg {
+		color: var(--gold);
+	}
+}
+.pdf {
+	margin-left: auto;
 }
 
 /* ── Conditions row ─────────────────────────────────────── */
@@ -83,7 +88,7 @@
 	border-top: 1px solid var(--rule);
 }
 .condLabel {
-	font-size: 11px;
+	font-size: 12px;
 	letter-spacing: 0.08em;
 	color: var(--gold-deep);
 	text-transform: uppercase;
@@ -133,13 +138,8 @@
 	}
 	.topActions button {
 		flex: 1;
-	}
-	.vDivider {
-		display: none;
+		padding-inline: 0.5rem;
 	}
 }
 
-:global(main[data-scrolled]) .tabsRow,
-:global(main[data-scrolled]) .topFrame {
-	view-transition-name: none;
-}
+

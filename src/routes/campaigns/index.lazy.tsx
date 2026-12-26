@@ -173,7 +173,6 @@ function Campaigns() {
 
 	const sortable = (group: string, list: Campaign[], className: string, context: "mine" | "browse") => (
 		<SortableGrid
-			animateOnMount
 			items={list}
 			getId={(c) => c.id}
 			onReorder={(next) =>
@@ -188,7 +187,7 @@ function Campaigns() {
 	);
 
 	return (
-		<motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={styles.root}>
+		<section className={styles.root}>
 			<div className={styles.cq}>
 			<div className={styles.hubHead}>
 				<div>
@@ -339,7 +338,7 @@ function Campaigns() {
 			)}
 
 			<DeleteCampaignModal campaign={deleteTarget} onClose={() => setDeleteTarget(null)} onDelete={removeCampaign} />
-		</motion.section>
+		</section>
 	);
 }
 

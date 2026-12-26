@@ -1,6 +1,7 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { TabBar } from "../../../components/Primitives";
+import { RollDock } from "../../../components/RollDock/RollDock";
 import { ReadOnlyBanner } from "../../../components/ReadOnlyBanner/ReadOnlyBanner";
 import { useCharacterStore } from "../../../zustand/stores";
 import styles from "./sheet.module.css";
@@ -12,6 +13,8 @@ const DH_SHEET_TABS = [
 	{ id: "equipment", label: "Equipment", icon: "sword", to: "/daggerheart/equipment" },
 	{ id: "character", label: "Character", icon: "user", to: "/daggerheart/journal" },
 ] as const;
+
+const ROLL_HINT = "Turn on Roll, then tap a trait";
 
 export const SheetTabs = ({ active }: { active: string }) => {
 	const navigate = useNavigate();
@@ -31,7 +34,9 @@ export const SheetTabs = ({ active }: { active: string }) => {
 	return (
 		<>
 			{viewOnly && <ReadOnlyBanner />}
-			<div className={styles.tabsRow}>
+			{/* On phones this is a bar along the bottom of the screen (global.css). */}
+			<div className={`sf-sheet-bar sf-stays ${styles.tabsRow}`}>
+				<RollDock place="bar" show={active === "vitals"} hint={ROLL_HINT} />
 				<TabBar
 					tabs={DH_SHEET_TABS}
 					active={active}
@@ -41,6 +46,7 @@ export const SheetTabs = ({ active }: { active: string }) => {
 					}}
 				/>
 			</div>
+			<RollDock place="float" show={active === "vitals"} hint={ROLL_HINT} />
 		</>
 	);
 };

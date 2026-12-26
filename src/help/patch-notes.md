@@ -1,3 +1,30 @@
+## 25-12-2026 · Roll from your sheet
+
+**Dungeons & Dragons**
+
+- **Roll switch** - turn on Roll and every ability, save, skill and attack lights up. Tap one and the dice are thrown with your bonus already added
+- **New Combat layout** - each ability now holds its own saving throw and skills, so Stealth is under Dexterity. Speed moved into Vitals, and senses have their own card
+- **Attacks on the Combat tab** - a new card with your attacks: with Roll on, tap the attack to hit, or the damage to roll it
+- **Proficiency** - with Roll off, tap a skill or save to change it, as before
+- **Inventory** - type, quantity and weight line up with their headings again
+
+**Daggerheart**
+
+- **Hope and Fear dice** - turn on Roll, then tap a trait to roll both. A Hope is added for you when you roll with Hope, and a critical also clears a Stress
+- **Tidier top bar** - Level Up is now beside your level, and PDF is at the end of the Conditions row
+- **Taking damage** - tap Minor, Major or Severe to mark the hit points
+- **Clearer colors** - hit points you have left are green, Stress you've taken is red
+
+**App**
+
+- **Phones** - a sheet's tabs moved to the bottom of the screen, with the Roll switch and your last roll above them, and everything is easier to tap
+- **Tablets** - the tabs are at the bottom here too. Held sideways, the Roll switch shares their row to leave more room for the sheet
+- **Animations** - every screen now fades in and up the same way, on phones too
+- **Profile** - tapping the logo while you are there opens it again from the top
+- **Dice** - the button that rolls any dice you like is now called Dice
+- **Easier to read** - clearer digits, larger small text and stronger contrast
+- **Buttons** - red is now kept for things you can't undo
+
 ## 24-12-2026 · Rests, safer saving and a live party
 
 **Both systems**

@@ -1,5 +1,4 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Frame } from "../../components/Frame/Frame";
 import { Load } from "../../components/Load";
@@ -15,6 +14,7 @@ import { useCharacterStore } from "../../zustand/stores";
 import { BoxTrack, HPTrack, DHTraitTile } from "../../sections/Daggerheart/CharacterProfile/Trackers";
 import { TRAIT_NAMES, getClass, spellcastTraits, flattenDescription, defaultVitals, defaultTraits, gearModifiers, featureModifiers, combinedModifiers, formatGearMods } from "../../utilities/daggerheart";
 import { patchCharacter } from "../../utilities/patchCharacter";
+import { rollDuality, useRollMode } from "../../utilities/sheetRolls";
 import { queueCharacterSave } from "../../utilities/autosaveCharacter";
 import gate from "./character.module.css";
 import styles from "./sheetScreens.module.css";
@@ -32,7 +32,7 @@ const GOLD_UNITS: { key: keyof DHGold; label: string }[] = [
 const WeaponMini = ({ weapon, slot }: { weapon: DHWeapon | null | undefined; slot: string }) => (
   <div className={styles.weaponMini}>
     <div className={styles.weaponMiniHead}>
-      <span className="caps" style={{ fontSize: 9 }}>{slot}</span>
+      <span className="caps" style={{ fontSize: 12 }}>{slot}</span>
       {weapon && <span className="mono" style={{ color: "var(--gold-2)", fontSize: 13 }}>{weapon.damage}</span>}
     </div>
     {weapon ? (
@@ -56,6 +56,7 @@ function Vitals() {
   const { state } = JSON.parse(localStorage.getItem("character") ?? "{}");
   const character: DaggerheartCharacter | undefined = state?.character;
 
+  const rolling = useRollMode((s) => s.on);
   const [toggleNotes, setToggleNotes] = useState(false);
   const [toggleDice, setToggleDice] = useState(false);
   const [toggleRest, setToggleRest] = useState(false);
@@ -108,6 +109,21 @@ function Vitals() {
     patchCharacter(state, { dhVitals: next });
     queueCharacterSave(character.id, { dhVitals: next });
   };
+  // Rolling with Hope gains a Hope; matching dice also clear a Stress.
+  const rollTrait = async (t: DHTraitName) => {
+    const outcome = await rollDuality(character.id, t, (traits[t] ?? 0) + (mods.traits[t] ?? 0));
+    if (viewOnly || !outcome || outcome === "fear") return;
+    // The dice take a moment, so build on the vitals as they are now, and only
+    // if this hero is still the open one.
+    const open = JSON.parse(localStorage.getItem("character") ?? "{}").state?.character;
+    if (open?.id !== character.id) return;
+    const now: DHVitals = open.dhVitals ?? vitals;
+    persistVitals({
+      ...now,
+      hope: { ...now.hope, marked: Math.min(now.hope.total, now.hope.marked + 1) },
+      stress: { ...now.stress, marked: Math.max(0, now.stress.marked - (outcome === "critical" ? 1 : 0)) },
+    });
+  };
   const persistGold = (next: DHGold) => {
     setGold(next);
     patchCharacter(state, { dhGold: next });
@@ -118,7 +134,7 @@ function Vitals() {
     persistGold({ ...gold, [key]: Math.max(0, (gold[key] ?? 0) + delta) });
 
   return (
-    <motion.section initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.page}>
+    <section className={styles.page}>
       <SheetTabs active="vitals" />
       <SheetTopbar character={character} onNotes={() => setToggleNotes(true)} onRoll={() => setToggleDice(true)} onRest={viewOnly ? undefined : () => setToggleRest(true)} onLevelUp={openLevelUp} />
 
@@ -126,12 +142,12 @@ function Vitals() {
       <Frame classes="card">
         <div className="card-hdr">
           <div className="card-title">Traits</div>
-          <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>✦ marks Spellcast trait</span>
+          <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>{rolling ? "Tap to roll" : "Turn on Roll to use"}</span>
         </div>
         <div className="card-body">
           <div className={styles.traitRow}>
             {TRAIT_NAMES.map((t) => (
-              <DHTraitTile key={t} name={t} value={(traits[t] ?? 0) + (mods.traits[t] ?? 0)} spellcast={spellTraits.includes(t.toUpperCase())} />
+              <DHTraitTile key={t} name={t} value={(traits[t] ?? 0) + (mods.traits[t] ?? 0)} spellcast={spellTraits.includes(t.toUpperCase())} rolling={rolling} onRoll={() => rollTrait(t)} />
             ))}
           </div>
           {gearTraitHint && <span className={styles.subHint}>Includes gear: {gearTraitHint}</span>}
@@ -178,7 +194,7 @@ function Vitals() {
               <div className={styles.divider} />
 
               <div className={styles.statRowLabel}>
-                <span className={styles.subLabel}>Hit Points · {vitals.hp.marked}/{vitals.hp.total} remaining</span>
+                <span className={styles.subLabel}>Hit Points · {vitals.hp.marked}/{vitals.hp.total} left</span>
                 <HPTrack
                   hp={{ ...vitals.hp, major: vitals.hp.major + mods.thresholds.major, severe: vitals.hp.severe + mods.thresholds.severe }}
                   onChange={(m) => persistVitals({ ...vitals, hp: { ...vitals.hp, marked: m } })}
@@ -190,7 +206,7 @@ function Vitals() {
               <div className={styles.statRow}>
                 <div className={styles.statRowLabel}>
                   <span className={styles.subLabel}>Stress</span>
-                  <span className={styles.subHint}>{vitals.stress.marked}/{vitals.stress.total} marked</span>
+                  <span className={styles.subHint}>{vitals.stress.marked}/{vitals.stress.total} taken</span>
                 </div>
                 <BoxTrack
                   total={vitals.stress.total}
@@ -234,7 +250,7 @@ function Vitals() {
         <Frame classes="card">
           <div className="card-hdr">
             <div className="card-title">Class Features</div>
-            <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>{cls?.name}</span>
+            <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>{cls?.name}</span>
           </div>
           <div className="card-body">
             <div className={styles.featGrid}>
@@ -300,6 +316,6 @@ function Vitals() {
           <DiceBoxComponent />
         </Frame>
       </Popup>
-    </motion.section>
+    </section>
   );
 }

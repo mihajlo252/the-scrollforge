@@ -1,6 +1,7 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { TabBar } from "../../../components/Primitives";
+import { RollDock } from "../../../components/RollDock/RollDock";
 import { useCharacterStore } from "../../../zustand/stores";
 import { ReadOnlyBanner } from "../../../components/ReadOnlyBanner/ReadOnlyBanner";
 import styles from "./sheet.module.css";
@@ -13,6 +14,8 @@ const SHEET_TABS = [
 	{ id: "inventory", label: "Inventory", icon: "bag", to: "/dnd/inventory" },
 	{ id: "inspiration", label: "Inspiration", icon: "star", to: "/dnd/inspiration" },
 ] as const;
+
+const ROLL_HINT = "Tap a save or skill to change proficiency";
 
 export const SheetTabs = ({ active }: { active: string }) => {
 	const navigate = useNavigate();
@@ -32,7 +35,9 @@ export const SheetTabs = ({ active }: { active: string }) => {
 	return (
 		<>
 			{viewOnly && <ReadOnlyBanner />}
-			<div className={styles.tabsRow}>
+			{/* On phones this is a bar along the bottom of the screen (global.css). */}
+			<div className={`sf-sheet-bar sf-stays ${styles.tabsRow}`}>
+				<RollDock place="bar" show={active === "combat"} hint={ROLL_HINT} />
 				<TabBar
 					tabs={SHEET_TABS}
 					active={active}
@@ -42,6 +47,7 @@ export const SheetTabs = ({ active }: { active: string }) => {
 					}}
 				/>
 			</div>
+			<RollDock place="float" show={active === "combat"} hint={ROLL_HINT} />
 		</>
 	);
 };

@@ -34,10 +34,10 @@ export const DeletePopup = ({
       <form className="frame form column-direction" onSubmit={(e) => handleDelete(e, deleteID)}>
         <p>Are you sure you want to continue?</p>
         <div className="side-by-side">
-          <button type="submit" className="button button-primary ">
+          <button type="submit" className="button button-secondary ">
             Yes
           </button>
-          <button type="button" className="button button-secondary " onClick={handleCancel}>
+          <button type="button" className="button button-ghost " onClick={handleCancel}>
             Cancel
           </button>
         </div>

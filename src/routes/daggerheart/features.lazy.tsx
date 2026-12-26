@@ -105,7 +105,7 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
       <Frame classes="card">
         <div className="card-hdr">
           <div className="card-title">{subclass?.name ?? "Subclass"}</div>
-          <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+          <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>
             {subclass?.spellcastTrait ? `Spellcast: ${subclass.spellcastTrait}` : "Martial"}
           </span>
         </div>
@@ -140,7 +140,7 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
         <Frame classes="card">
           <div className="card-hdr">
             <div className="card-title">Multiclass · {Capitalize(multiclass.class)}</div>
-            <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+            <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>
               {[multiclass.domain && `Domain: ${Capitalize(multiclass.domain)}`, multiclass.subclass?.spellcastTrait && `Spellcast: ${multiclass.subclass.spellcastTrait}`]
                 .filter(Boolean)
                 .join(" · ")}
@@ -184,7 +184,7 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
       <Frame classes="card">
         <div className="card-hdr">
           <div className="card-title">Heritage</div>
-          <span className="caps" style={{ fontSize: 11, color: "var(--ink-faint)" }}>
+          <span className="caps" style={{ fontSize: 12, color: "var(--ink-faint)" }}>
             {ancestry?.name} · {community?.name}
           </span>
         </div>
@@ -237,11 +237,11 @@ function FeaturesBody({ character, state }: { character: DaggerheartCharacter; s
           <Frame classes="column-direction">
             <h3 className="card-title">{editIndex === null ? "Add Experience" : "Edit Experience"}</h3>
             <input className="input" placeholder="Experience (e.g. Silver Tongue)" value={form.name} autoFocus onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-            <label className="caps" style={{ fontSize: 11 }}>Bonus</label>
+            <label className="caps" style={{ fontSize: 12 }}>Bonus</label>
             <input className="input" type="number" value={form.bonus} onChange={(e) => setForm({ ...form, bonus: parseInt(e.target.value) || 0 })} />
             <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
               <button type="submit" className="button button-accent stretch">{editIndex === null ? "Add" : "Save"}</button>
-              <button type="button" className="button button-secondary stretch" onClick={() => setShowForm(false)}>Close</button>
+              <button type="button" className="button button-ghost stretch" onClick={() => setShowForm(false)}>Close</button>
             </div>
           </Frame>
         </form>

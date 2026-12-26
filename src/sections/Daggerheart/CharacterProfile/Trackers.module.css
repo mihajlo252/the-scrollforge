@@ -70,7 +70,7 @@
 	border-color: #6a2a18;
 }
 .dmgZoneLabel {
-	font-size: 9px;
+	font-size: 12px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--ink-faint);
@@ -101,13 +101,13 @@
 	line-height: 1;
 }
 .threshCoinLabel {
-	font-size: 8px;
+	font-size: 12px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ink-faint);
 }
 .threshFootnote {
-	font-size: 9px;
+	font-size: 12px;
 	color: var(--ink-faint);
 }
 
@@ -133,7 +133,7 @@
 	background: rgba(201, 162, 74, 0.08);
 }
 .traitName {
-	font-size: 10px;
+	font-size: 12px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--ink-dim);
@@ -145,7 +145,7 @@
 	color: var(--text);
 }
 .traitStar {
-	font-size: 9px;
+	font-size: 12px;
 	color: var(--gold-2);
 	letter-spacing: 0.04em;
 }
@@ -153,5 +153,43 @@
 @media (max-width: 640px) {
 	.traitRow {
 		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+
+/* Tappable parts look the same as before, with a bigger area to hit. */
+.traitTile,
+.dmgZone {
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: border-color 0.12s ease;
+	&:not(:disabled):hover,
+	&:focus-visible {
+		border-color: var(--gold);
+	}
+	&:disabled {
+		cursor: default;
+	}
+}
+.box {
+	position: relative;
+}
+.box::after {
+	content: "";
+	position: absolute;
+	inset: -10px -4px;
+}
+@media (max-width: 640px) {
+	.box {
+		width: 28px;
+		height: 28px;
+	}
+	.track {
+		row-gap: 14px;
+	}
+	.dmgZone {
+		min-height: 44px;
+		justify-content: center;
 	}
 }

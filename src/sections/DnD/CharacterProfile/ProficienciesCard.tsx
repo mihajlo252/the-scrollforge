@@ -101,8 +101,6 @@ export const ProficienciesCard = ({ character }: { character: Character }) => {
 		persist({ ...training, [key]: [...training[key], item] });
 	};
 
-	const filled = GROUPS.filter((g) => training[g.key].length > 0);
-
 	return (
 		<Frame classes="card">
 			<div className="card-hdr">
@@ -111,16 +109,12 @@ export const ProficienciesCard = ({ character }: { character: Character }) => {
 					<Icon name="edit" size={12} />
 				</button>
 			</div>
-			<div className={`card-body ${styles.profList}`}>
-				{filled.length === 0 && (
-					<div className="sf-resource-note">
-						<Icon name="book" size={12} /> No proficiencies or languages yet. Use the edit button to add them.
-					</div>
-				)}
-				{filled.map((g) => (
+			<div className={`card-body ${styles.groupGrid}`}>
+				{GROUPS.map((g) => (
 					<div key={g.key} className={styles.defGroup}>
 						<span className="caps">{g.label}</span>
 						<div className={styles.defChips}>
+							{training[g.key].length === 0 && <span className={styles.none}>None</span>}
 							{training[g.key].map((i) => (
 								<span key={i} className="chip chip-gold">
 									{i}

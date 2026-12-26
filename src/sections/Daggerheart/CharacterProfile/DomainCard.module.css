@@ -55,7 +55,7 @@
 	flex-wrap: wrap;
 	gap: 0.4rem;
 	align-items: center;
-	font-size: 10px;
+	font-size: 12px;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--ink-dim);

@@ -45,7 +45,7 @@ export const ConfirmButton = ({
 					<div className="side-by-side">
 						<button
 							type="button"
-							className="button button-primary stretch"
+							className="button button-secondary stretch"
 							onClick={() => {
 								confirmed.current = true;
 								setOpen(false);
@@ -53,7 +53,7 @@ export const ConfirmButton = ({
 						>
 							{confirmLabel}
 						</button>
-						<button type="button" className="button button-secondary stretch" onClick={() => setOpen(false)}>
+						<button type="button" className="button button-ghost stretch" onClick={() => setOpen(false)}>
 							Cancel
 						</button>
 					</div>

@@ -33,12 +33,13 @@ export const BoxTrack = ({
 	</div>
 );
 
-/** A damage zone: how much HP you lose for a hit that lands in this band. */
-const DamageZone = ({ tone, label, marks }: { tone: string; label: string; marks: number }) => (
-	<div className={styles.dmgZone} data-tone={tone}>
+/** A damage zone: how much HP you lose for a hit that lands in this band.
+ *  Tapping it takes the hit. */
+const DamageZone = ({ tone, label, marks, onHit }: { tone: string; label: string; marks: number; onHit?: (marks: number) => void }) => (
+	<button type="button" className={styles.dmgZone} data-tone={tone} onClick={() => onHit?.(marks)} title={`Take ${label} damage: mark ${marks} HP`}>
 		<span className={styles.dmgZoneLabel}>{label}</span>
 		<span className={styles.dmgZoneMarks}>mark {marks}</span>
-	</div>
+	</button>
 );
 
 /** A threshold coin sitting between two damage zones (Major / Severe values). */
@@ -53,24 +54,27 @@ const ThresholdCoin = ({ label, value }: { label: string; value: number }) => (
  *  below Major → Minor (mark 1), Major-Severe → mark 2, at/above Severe → mark 3.
  *  A hit of at least double the Severe threshold marks 4. The HP boxes show
  *  hit points REMAINING — click to spend them as you take damage. */
-export const HPTrack = ({ hp, onChange }: { hp: DHHPTrack; onChange?: (nextMarked: number) => void }) => (
+export const HPTrack = ({ hp, onChange }: { hp: DHHPTrack; onChange?: (nextMarked: number) => void }) => {
+	const hit = (marks: number) => onChange?.(Math.max(0, hp.marked - marks));
+	return (
 	<div className={styles.hpWrap}>
-		<BoxTrack total={hp.total} marked={hp.marked} onChange={onChange} color="var(--ember)" />
+		<BoxTrack total={hp.total} marked={hp.marked} onChange={onChange} color="var(--emerald)" />
 		<div className={styles.thresholds}>
-			<DamageZone tone="minor" label="Minor" marks={1} />
+			<DamageZone tone="minor" label="Minor" marks={1} onHit={hit} />
 			<ThresholdCoin label="Major" value={hp.major} />
-			<DamageZone tone="major" label="Major" marks={2} />
+			<DamageZone tone="major" label="Major" marks={2} onHit={hit} />
 			<ThresholdCoin label="Severe" value={hp.severe} />
-			<DamageZone tone="severe" label="Severe" marks={3} />
+			<DamageZone tone="severe" label="Severe" marks={3} onHit={hit} />
 		</div>
 		<span className={styles.threshFootnote}>Damage ≥ {hp.severe * 2} (double Severe) marks 4.</span>
 	</div>
-);
+	);
+};
 
-export const DHTraitTile = ({ name, value, spellcast }: { name: string; value: number; spellcast?: boolean }) => (
-	<div className={styles.traitTile} data-spellcast={spellcast ? "" : undefined}>
+export const DHTraitTile = ({ name, value, spellcast, rolling, onRoll }: { name: string; value: number; spellcast?: boolean; rolling: boolean; onRoll: () => void }) => (
+	<button type="button" className={`${styles.traitTile} sf-roll ${rolling ? "sf-roll-ready" : ""}`} disabled={!rolling} data-spellcast={spellcast ? "" : undefined} onClick={onRoll} title={rolling ? `Roll ${name}` : "Turn on Roll to roll this"}>
 		<span className={styles.traitName}>{name}</span>
 		<span className={styles.traitVal}>{value >= 0 ? `+${value}` : value}</span>
 		{spellcast && <span className={styles.traitStar}>✦ Spellcast</span>}
-	</div>
+	</button>
 );
