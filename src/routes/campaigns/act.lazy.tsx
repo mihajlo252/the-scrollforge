@@ -7,7 +7,8 @@ import { SortableGrid } from "../../components/SortableGrid/SortableGrid";
 import { EmptyGroup } from "../../sections/Campaigns/CampaignParts";
 import { ModuleCard } from "../../sections/Campaigns/Acts/ModuleCard";
 import { ActDetailsModal, ModuleEditor } from "../../sections/Campaigns/Acts/ModuleEditor";
-import { MODULE_ORDER, MODULE_TYPES, newModule, roman } from "../../sections/Campaigns/Acts/actHelpers";
+import { ModuleBar } from "../../sections/Campaigns/Acts/ModuleBar";
+import { canReveal, isNote, newModule, nextOrder, pageLabel } from "../../sections/Campaigns/Acts/actHelpers";
 import { useCampaignActs } from "../../sections/Campaigns/Acts/useCampaignActs";
 import campaignStyles from "../../routeStyles/campaigns.module.css";
 import styles from "../../sections/Campaigns/Acts/Acts.module.css";
@@ -53,22 +54,31 @@ function CampaignActScreen() {
 	const saveModule = (m: ActModule) =>
 		setModules(act.modules.some((x) => x.id === m.id) ? act.modules.map((x) => (x.id === m.id ? m : x)) : [...act.modules, m]);
 	const deleteModule = (id: string) => setModules(act.modules.filter((m) => m.id !== id));
-	const toggleStory = (id: string) =>
-		setModules(act.modules.map((m) => (m.id === id && m.type === "story" ? { ...m, revealed: !m.revealed } : m)));
+	const toggleReveal = (id: string) =>
+		setModules(act.modules.map((m) => (m.id === id && canReveal(m) ? { ...m, revealed: !m.revealed } : m)));
 
 	const modules = dragOrder ?? act.modules;
-	const revealedStories = act.modules.filter((m) => m.type === "story" && m.revealed).length;
-	const prev = acts[index - 1];
-	const next = acts[index + 1];
+	const revealed = act.modules.filter((m) => canReveal(m) && m.revealed).length;
+	const note = isNote(act);
+	const noun = note ? "note" : "act";
+	// Notes lead to notes, acts to acts.
+	const sameKind = (a?: CampaignAct) => (a && isNote(a) === note ? a : undefined);
+	const prev = sameKind(acts[index - 1]);
+	const next = sameKind(acts[index + 1]);
+	const move = () => {
+		const kind = note ? "act" : "note";
+		save(act.id, { kind, sortOrder: nextOrder(acts, kind) });
+	};
 
 	const card = (m: ActModule) => (
 		<ModuleCard
 			module={m}
+			act={act}
 			acts={acts}
 			isDM={isDM}
 			onEdit={() => setEditing({ module: m, isNew: false })}
 			onDelete={() => deleteModule(m.id)}
-			onToggleReveal={() => toggleStory(m.id)}
+			onToggleReveal={() => toggleReveal(m.id)}
 			onOpenAct={openAct}
 			onTrack={(fn) => track(act.id, m.id, fn)}
 		/>
@@ -79,7 +89,7 @@ function CampaignActScreen() {
 			<header className={styles.actHead}>
 				<div className={styles.actHeadMain}>
 					<div className={`eyebrow ${campaignStyles.detEyebrow}`}>
-						Act {roman(index + 1)} · {campaign.name}
+						{pageLabel(act, index)} · {campaign.name}
 					</div>
 					<h1 className={`display ${styles.actH1}`}>{act.title}</h1>
 					{act.summary && <p className={styles.actLead}>{act.summary}</p>}
@@ -96,8 +106,10 @@ function CampaignActScreen() {
 							</button>
 							<span className={styles.revealHint}>
 								{act.revealed
-									? `Seated players see this act's title, summary and ${revealedStories} revealed ${revealedStories === 1 ? "story" : "stories"}.`
-									: "Only you can see this act. Reveal it when the party gets here."}
+									? `Seated players see this ${noun}'s title, summary and ${revealed} revealed ${revealed === 1 ? "module" : "modules"}.`
+									: note
+										? "Only you can see this note. Reveal it when the party should know."
+										: "Only you can see this act. Reveal it when the party gets here."}
 							</span>
 						</div>
 					)}
@@ -109,10 +121,14 @@ function CampaignActScreen() {
 								<Icon name="edit" size={13} />
 								Edit
 							</button>
+							<button type="button" className={`button button-ghost ${campaignStyles.btnSm}`} onClick={move}>
+								<Icon name={note ? "scroll" : "book"} size={13} />
+								{note ? "Move to acts" : "Move to GM notes"}
+							</button>
 							<ConfirmButton
 								className={`button button-secondary ${campaignStyles.btnSm}`}
 								title={`Delete ${act.title}?`}
-								message="Its modules go with it, paths leading here will show as missing, and encounters lose any adversaries written in this act. This can't be undone."
+								message="Its modules go with it, paths leading here will show as missing, and encounters lose any adversaries written here. This can't be undone."
 								onConfirm={() => remove(act.id)}
 							>
 								<Icon name="trash" size={13} />
@@ -130,8 +146,8 @@ function CampaignActScreen() {
 			{modules.length === 0 ? (
 				<EmptyGroup
 					icon="scroll"
-					title={isDM ? "This act is empty" : "Nothing revealed yet"}
-					body={isDM ? "Add story, the choices ahead, adversaries and encounters below." : "The GM hasn't revealed any of this act's story yet."}
+					title={isDM ? `This ${noun} is empty` : "Nothing revealed yet"}
+					body={isDM ? `Add ${note ? "lore, tables and secrets" : "story, the choices ahead, adversaries and encounters"} from the bar at the bottom.` : "The GM hasn't revealed anything on this page yet."}
 				/>
 			) : isDM ? (
 				<SortableGrid
@@ -156,36 +172,13 @@ function CampaignActScreen() {
 				</div>
 			)}
 
-			{isDM && (
-				<div className={styles.addBar}>
-					<div className="caps">Add to this act</div>
-					<div className={styles.addTiles}>
-						{MODULE_ORDER.map((t) => (
-							<button
-								key={t}
-								type="button"
-								className={`frame ${styles.addTile}`}
-								data-type={t}
-								onClick={() => setEditing({ module: newModule(t, campaign.gamemode), isNew: true })}
-							>
-								<span className={styles.addIcon}>
-									<Icon name={MODULE_TYPES[t].icon} size={18} />
-								</span>
-								<span className="display">{MODULE_TYPES[t].label}</span>
-								<span className={styles.addBlurb}>{MODULE_TYPES[t].blurb}</span>
-							</button>
-						))}
-					</div>
-				</div>
-			)}
-
 			{(prev || next) && (
-				<nav className={styles.actNav} aria-label="Other acts">
+				<nav className={styles.actNav} aria-label={note ? "Other notes" : "Other acts"}>
 					{prev ? (
 						<button type="button" className={styles.actNavBtn} onClick={() => openAct(prev.id)}>
 							<Icon name="back" size={14} />
 							<span>
-								<span className="caps">Act {roman(index)}</span>
+								<span className="caps">{note ? "Previous" : pageLabel(prev, index - 1)}</span>
 								<span className="display">{prev.title}</span>
 							</span>
 						</button>
@@ -195,7 +188,7 @@ function CampaignActScreen() {
 					{next && (
 						<button type="button" className={`${styles.actNavBtn} ${styles.actNavNext}`} onClick={() => openAct(next.id)}>
 							<span>
-								<span className="caps">Act {roman(index + 2)}</span>
+								<span className="caps">{note ? "Next" : pageLabel(next, index + 1)}</span>
 								<span className="display">{next.title}</span>
 							</span>
 							<Icon name="fwd" size={14} />
@@ -203,6 +196,8 @@ function CampaignActScreen() {
 					)}
 				</nav>
 			)}
+
+			{isDM && <ModuleBar act={act} onAdd={(t) => setEditing({ module: newModule(t, campaign.gamemode), isNew: true })} />}
 
 			{isDM && (
 				<>
@@ -217,6 +212,7 @@ function CampaignActScreen() {
 					<ActDetailsModal
 						open={detailsOpen}
 						act={act}
+						kind={note ? "note" : "act"}
 						campaign={campaign}
 						onClose={() => setDetailsOpen(false)}
 						onSave={(title, summary) => save(act.id, { title, summary: summary || null })}

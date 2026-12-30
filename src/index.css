@@ -277,10 +277,11 @@ ul {
 		translate: 0 12px;
 	}
 }
-.page-in:not(:has(.sf-sheet-bar)),
+.page-in:not(:has(.sf-sheet-bar, .sf-add-bar)),
 /* A character sheet has parts fixed to the screen (the tabs on phones, the Roll
-   switch). Moving the whole page would tear those loose, so its parts move. */
-.page-in > :has(> .sf-sheet-bar) > * {
+   switch), and an act has its module bar. Moving the whole page would tear those
+   loose, so its parts move. */
+.page-in > :has(> .sf-sheet-bar, > .sf-add-bar) > * {
 	animation: page-in 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 /* From one tab of a sheet to another, what both have stays where it is. */

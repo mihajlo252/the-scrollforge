@@ -2,13 +2,15 @@ import { useState } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { Icon } from "../../../components/Primitives";
 import { AdversaryStatBlock, Entries, Notes } from "./AdversaryStatBlock";
+import { TableView } from "./TableView";
 import { Countdown, EncounterTrackers } from "./Trackers";
-import { MODULE_TYPES, adversaryIndex, moduleTitle, roman } from "./actHelpers";
+import { adversaryIndex, canReveal, moduleMeta, moduleTitle, pageLabel } from "./actHelpers";
 import styles from "./Acts.module.css";
 
-/* One module of an act, as the GM (with tools) or a player (story only) sees it. */
+/* One module of an act, as the GM (with tools) or a player (stories and tables only) sees it. */
 export const ModuleCard = ({
 	module,
+	act,
 	acts,
 	isDM,
 	onEdit,
@@ -18,6 +20,7 @@ export const ModuleCard = ({
 	onTrack,
 }: {
 	module: ActModule;
+	act: CampaignAct;
 	acts: CampaignAct[];
 	isDM: boolean;
 	onEdit?: () => void;
@@ -28,7 +31,7 @@ export const ModuleCard = ({
 	onTrack?: (fn: (m: ActModule) => ActModule) => void;
 }) => {
 	const [open, setOpen] = useState(true);
-	const meta = MODULE_TYPES[module.type];
+	const meta = moduleMeta(module.type, act);
 
 	return (
 		<article className={`frame ${styles.module}`} data-type={module.type} data-sortable={isDM ? "" : undefined}>
@@ -43,13 +46,13 @@ export const ModuleCard = ({
 					<h3 className={`display ${styles.modTitle}`}>{moduleTitle(module)}</h3>
 				</div>
 				<div className={styles.modTools}>
-					{isDM && module.type === "story" && (
+					{isDM && canReveal(module) && (
 						<button
 							type="button"
 							className={`chip ${styles.revealChip}`}
 							data-on={module.revealed ? "" : undefined}
 							onClick={onToggleReveal}
-							title={module.revealed ? "Players can read this once the act is revealed. Click to hide it." : "Only you can see this. Click to reveal it to players."}
+							title={module.revealed ? "Players can read this once the page is revealed. Click to hide it." : "Only you can see this. Click to reveal it to players."}
 						>
 							<Icon name={module.revealed ? "eye" : "lock"} size={12} />
 							{module.revealed ? "Revealed" : "Hidden"}
@@ -66,7 +69,7 @@ export const ModuleCard = ({
 								title={`Delete this ${meta.label.toLowerCase()}?`}
 								message={
 									module.type === "adversary"
-										? "Encounters and environments that use this adversary will show it as missing. Copies in other acts are kept. This can't be undone."
+										? "Encounters and environments that use this adversary will show it as missing. Copies elsewhere are kept. This can't be undone."
 										: "This can't be undone."
 								}
 								onConfirm={() => onDelete?.()}
@@ -111,7 +114,41 @@ const ModuleBody = ({
 }) => {
 	switch (module.type) {
 		case "story":
-			return module.body ? <p className={styles.prose}>{module.body}</p> : <p className={styles.empty}>No story written yet.</p>;
+			return module.body ? <p className={styles.prose}>{module.body}</p> : <p className={styles.empty}>Nothing written yet.</p>;
+
+		case "table":
+			return <TableView module={module} isDM={isDM} />;
+
+		case "secret":
+			return (
+				<>
+					{module.truth && <p className={styles.prose}>{module.truth}</p>}
+					{module.knownBy && (
+						<p className={styles.line}>
+							<b>Who knows:</b> {module.knownBy}
+						</p>
+					)}
+					{module.clues.length > 0 && (
+						<div className={styles.entries}>
+							<div className={`caps ${styles.entriesHd}`}>Ways to find out</div>
+							{module.clues.map((c) => (
+								<label key={c.id} className={`${styles.check} ${styles.clue}`}>
+									<input
+										type="checkbox"
+										checked={c.found}
+										onChange={(e) => {
+											const found = e.target.checked;
+											onTrack?.((m) => (m.type === "secret" ? { ...m, clues: m.clues.map((x) => (x.id === c.id ? { ...x, found } : x)) } : m));
+										}}
+									/>
+									<span>{c.text || "Unwritten clue"}</span>
+								</label>
+							))}
+						</div>
+					)}
+					{!module.truth && !module.knownBy && !module.clues.length && <p className={styles.empty}>Nothing written yet.</p>}
+				</>
+			);
 
 		case "option":
 			return (
@@ -126,10 +163,10 @@ const ModuleBody = ({
 										(i >= 0 ? (
 											<button type="button" className={styles.pathLink} onClick={() => onOpenAct(acts[i].id)}>
 												<Icon name="fwd" size={12} />
-												Act {roman(i + 1)} · {acts[i].title}
+												{pageLabel(acts[i], i)} · {acts[i].title}
 											</button>
 										) : (
-											<span className={styles.missing}>Missing act</span>
+											<span className={styles.missing}>Missing page</span>
 										))}
 								</div>
 								{c.notes && <p className={styles.prose}>{c.notes}</p>}
@@ -221,7 +258,7 @@ const ModuleBody = ({
 												<>
 													{ref.module.name || "Unnamed adversary"}
 													<button type="button" className={styles.foeAct} onClick={() => onOpenAct(ref.act.id)}>
-														Act {roman(ref.actIndex + 1)}
+														{pageLabel(ref.act, ref.actIndex)}
 													</button>
 												</>
 											) : (

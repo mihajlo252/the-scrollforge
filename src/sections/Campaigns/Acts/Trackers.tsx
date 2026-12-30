@@ -2,7 +2,7 @@ import { ConfirmButton } from "../../../components/ConfirmButton";
 import { Icon } from "../../../components/Primitives";
 import { useHoldRepeat } from "../../../hooks/useHoldRepeat";
 import { AdversaryStatBlock } from "./AdversaryStatBlock";
-import { isDefeated, maxHp, maxStress, roman, type AdversaryRef } from "./actHelpers";
+import { isDefeated, maxHp, maxStress, pageLabel, type AdversaryRef } from "./actHelpers";
 import styles from "./Acts.module.css";
 
 type Track = { hp: number; stress: number };
@@ -72,7 +72,7 @@ export const EncounterTrackers = ({
 									onOpenAct(ref.act.id);
 								}}
 							>
-								Act {roman(ref.actIndex + 1)}
+								{pageLabel(ref.act, ref.actIndex)}
 							</button>
 						</summary>
 						<details className={styles.foeStats}>

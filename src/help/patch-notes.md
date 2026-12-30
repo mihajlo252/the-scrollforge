@@ -1,3 +1,13 @@
+## 30-12-2026 · GM notes
+
+**Campaigns**
+
+- **GM Notes** - a place above your acts for how the world works, common knowledge and secrets. Have you been keeping these in an act? Open it and choose Move to GM notes
+- **Tables** - add your own rows and columns to a note or an act, and roll on them if you like
+- **Secrets** - write what is true, who knows, and the clues that lead to it. Players never see these
+- **The party** - now small cards at the side with name, class and HP, so the story has more room. As the GM, tap a hero to open their sheet, or the arrow for the rest of their numbers
+- **Adding modules** - the choices are now in a bar at the bottom of the screen, so you no longer need to scroll down to them
+
 ## 25-12-2026 · Roll from your sheet
 
 **Dungeons & Dragons**

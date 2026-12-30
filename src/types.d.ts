@@ -370,9 +370,10 @@ interface CampaignCharacter {
 }
 
 // A chapter of the GM's prepared story (sql/add-campaign-acts.sql). Players
-// only ever receive revealed acts, with `modules` cut down to revealed stories.
+// only ever receive revealed acts, with `modules` cut down to revealed stories and tables.
 interface CampaignAct {
     id: string;
+    kind?: "act" | "note";       // a note is a page of GM notes: no number, not part of the story's order
     campaignID: string;
     title: string;
     summary?: string | null;
@@ -383,8 +384,8 @@ interface CampaignAct {
     updated_at?: string;
 }
 
-type ActModuleType = "story" | "option" | "adversary" | "encounter" | "environment" | "event";
-type ActModule = StoryModule | OptionModule | AdversaryModule | EncounterModule | EnvironmentModule | EventModule;
+type ActModuleType = "story" | "table" | "secret" | "option" | "adversary" | "encounter" | "environment" | "event";
+type ActModule = StoryModule | TableModule | SecretModule | OptionModule | AdversaryModule | EncounterModule | EnvironmentModule | EventModule;
 
 interface StoryModule {
     id: string;
@@ -392,6 +393,26 @@ interface StoryModule {
     title: string;
     body: string;
     revealed?: boolean;          // shown to players once the act is revealed
+}
+
+interface TableModule {
+    id: string;
+    type: "table";
+    title: string;
+    columns: string[];
+    rows: { id: string; cells: string[] }[];
+    rollable: boolean;           // rows are numbered and a die picks one
+    revealed?: boolean;          // shown to players once the act is revealed
+}
+
+// Never shown to players.
+interface SecretModule {
+    id: string;
+    type: "secret";
+    title: string;
+    truth: string;
+    knownBy?: string;
+    clues: { id: string; text: string; found: boolean }[];
 }
 
 interface OptionChoice {
@@ -506,7 +527,7 @@ interface EventModule {
 interface CampaignStore {
     campaign: Campaign | null;
     setCampaign: (campaign: Campaign) => void;
-    actID: string | null;        // act open on /campaigns/act
+    actID: string | null;        // act or note open on /campaigns/act
     setActID: (actID: string) => void;
 }
 

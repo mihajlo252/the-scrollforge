@@ -4,7 +4,24 @@
 
 /* ── The Story (campaign page) ──────────────────────────────── */
 .storySection {
-	margin-top: 40px;
+	min-width: 0;
+}
+.pageGroup + .pageGroup {
+	margin-top: 32px;
+}
+.pageGroupHd {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+.pageGroupTitle {
+	margin: 0;
+	font-size: 22px;
+	line-height: 1.2;
+	font-weight: 500;
+	color: var(--gold-2);
 }
 .acts {
 	display: grid;
@@ -452,57 +469,212 @@ button.foeAct {
 	color: var(--ink-faint);
 }
 
-/* ── Add bar ────────────────────────────────────────────────── */
+/* ── Module bar ─────────────────────────────────────────────── */
+/* Floats at the bottom of the screen: one row, or two on phones. The room under
+   the page for it is in global.css (.sf-add-bar). */
 .addBar {
+	position: fixed;
+	inset: auto 0 16px;
+	z-index: 50;
 	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	margin-top: 28px;
+	align-items: center;
+	gap: 2px;
+	width: fit-content;
+	max-width: calc(100% - 24px);
+	margin-inline: auto;
+	padding: 5px;
+	background: var(--bg-2);
+	border: 1px solid var(--rule-2);
+	border-radius: 8px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
-.addTiles {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-	gap: 12px;
+.addLabel {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 0 10px;
+	color: var(--gold);
 }
-.addTile {
+.addItem {
 	--_type: var(--gold);
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
-	height: auto;
-	padding: 14px 16px;
-	text-align: left;
-	color: var(--text);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	min-height: 44px;
+	padding: 0 12px;
+	background: none;
+	border: 0;
+	border-radius: 5px;
+	color: var(--ink-dim);
+	font-family: var(--body), serif;
+	font-size: 14px;
+	font-weight: 500;
 	cursor: pointer;
-	border-style: dashed;
 	transition:
-		border-color 0.15s ease,
-		background 0.15s ease;
+		background 0.12s ease,
+		color 0.12s ease;
 }
-.addTile[data-type="option"] {
+.addItem :global(svg) {
+	color: var(--_type);
+	flex-shrink: 0;
+}
+.addItem:hover,
+.addItem:focus-visible {
+	color: var(--text);
+	background: color-mix(in srgb, var(--_type) 14%, transparent);
+}
+.addItem[data-type="table"] {
+	--_type: #7fa8b8;
+}
+.addItem[data-type="secret"] {
+	--_type: #c07a9c;
+}
+.addItem[data-type="option"] {
 	--_type: #aea1e0;
 }
-.addTile[data-type="adversary"] {
+.addItem[data-type="adversary"] {
 	--_type: var(--ember-2);
 }
-.addTile[data-type="encounter"] {
+.addItem[data-type="encounter"] {
 	--_type: var(--ink-dim);
 }
-.addTile:hover,
-.addTile:focus-visible {
-	border-color: var(--_type);
-	background: linear-gradient(180deg, var(--panel-2), var(--bg-3));
+.addItem[data-type="environment"] {
+	--_type: var(--emerald);
 }
-.addTile :global(.display) {
-	font-size: 20px;
+.addItem[data-type="event"] {
+	--_type: #c9873a;
 }
-.addIcon {
-	color: var(--_type);
+@media (max-width: 1100px) {
+	.addLabel {
+		display: none;
+	}
+	.addItem {
+		flex-direction: column;
+		gap: 3px;
+		min-height: 50px;
+		padding: 0 10px;
+		font-size: 12.5px;
+	}
 }
-.addBlurb {
-	font-size: 13px;
-	line-height: 1.4;
+@media (max-width: 720px) {
+	.addBar {
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		width: auto;
+		max-width: none;
+		padding: 4px 4px calc(6px + env(safe-area-inset-bottom));
+		border-width: 1px 0 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.addItem {
+		min-height: 46px;
+		padding: 0;
+		font-size: 12px;
+	}
+}
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.tableWrap {
+	overflow-x: auto;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+}
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 15px;
+	line-height: 1.45;
+	color: var(--ink-dim);
+}
+.table th,
+.table td {
+	padding: 8px 12px;
+	text-align: left;
+	vertical-align: top;
+	white-space: pre-line;
+	min-width: 7rem;
+}
+.table th {
+	color: var(--text);
+	font-weight: 600;
+	background: var(--bg-2);
+	border-bottom: 1px solid var(--rule);
+}
+.table tbody tr + tr td {
+	border-top: 1px solid var(--rule);
+}
+.table tbody tr {
+	transition: background 0.2s ease;
+}
+.table tr[data-picked] {
+	background: rgba(201, 162, 74, 0.16);
+	color: var(--text);
+}
+.table .tableNum {
+	width: 1%;
+	min-width: 0;
+	color: var(--gold);
+	white-space: nowrap;
+}
+.table .tableTool {
+	width: 1%;
+	min-width: 0;
+}
+.tableEdit th,
+.tableEdit td {
+	padding: 5px;
+	min-width: 9.5rem;
+	vertical-align: middle;
+}
+.tableEdit .tableNum {
+	padding-left: 10px;
+}
+.tableEdit textarea {
+	display: block;
+	width: 100%;
+	min-height: 40px;
+	resize: vertical;
+	field-sizing: content;
+}
+.colHd {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+}
+.colHd :global(.input) {
+	flex: 1;
+	min-width: 0;
+}
+.tableRoll {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px 14px;
+	color: var(--text);
+}
+.tableRoll b {
+	color: var(--gold-2);
+	margin-right: 4px;
+}
+.rollCheck {
+	flex-wrap: wrap;
+	margin-bottom: 14px;
+}
+.clue {
+	align-items: flex-start;
+	font-size: 15px;
+	color: var(--ink-dim);
+}
+.clue input {
+	flex-shrink: 0;
+	margin-top: 3px;
+}
+.clue:has(:checked) span {
 	color: var(--ink-faint);
+	text-decoration: line-through;
 }
 
 /* ── Previous / next act ────────────────────────────────────── */
@@ -547,6 +719,7 @@ button.foeAct {
 
 /* ── Module editor fields ───────────────────────────────────── */
 .group {
+	min-width: 0; /* a wide table scrolls inside it */
 	margin: 4px 0 18px;
 	padding: 0;
 	border: 0;
@@ -673,24 +846,26 @@ button.foeAct {
 	flex-shrink: 0;
 }
 
-/* ── Environment & event colours ────────────────────────────── */
+/* ── Table, secret, environment & event colours ────────────────────────────── */
+.module[data-type="table"] {
+	--_type: #7fa8b8;
+}
+.module[data-type="secret"] {
+	--_type: #c07a9c;
+}
 .module[data-type="environment"] {
 	--_type: var(--emerald);
 }
 .module[data-type="event"] {
 	--_type: #c9873a;
 }
+.module[data-type="table"] .modChip,
+.module[data-type="secret"] .modChip,
 .module[data-type="environment"] .modChip,
 .module[data-type="event"] .modChip {
 	color: var(--_type);
 	border-color: var(--_type);
 	background: color-mix(in srgb, var(--_type) 12%, transparent);
-}
-.addTile[data-type="environment"] {
-	--_type: var(--emerald);
-}
-.addTile[data-type="event"] {
-	--_type: #c9873a;
 }
 .chipRow {
 	display: flex;
@@ -963,8 +1138,40 @@ button.foeAct {
 	.modTitle {
 		font-size: 19px;
 	}
+	/* The title gets a line of its own, under the buttons. */
 	.modHd {
-		align-items: flex-start;
+		flex-wrap: wrap;
+		row-gap: 8px;
+	}
+	.modTitleWrap {
+		display: contents;
+	}
+	.modTitle {
+		order: 1;
+		flex: 1 0 100%;
+	}
+	.modTools {
+		margin-left: auto;
+	}
+	/* Just its icon, so it fits beside the others. Its text is still read out. */
+	.modTools .revealChip {
+		justify-content: center;
+		gap: 0;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border-radius: 4px;
+		font-size: 0;
+	}
+	.table th,
+	.table td {
+		padding: 8px;
+		min-width: 4.5rem;
+	}
+	.tableEdit th,
+	.tableEdit td {
+		padding: 4px;
+		min-width: 8.5rem;
 	}
 	.modBd {
 		padding: 12px 14px 16px;

@@ -1052,6 +1052,22 @@ button.sf-ability-mod {
 	}
 }
 
+/* The same for the bar that adds modules to an act or a GM note. */
+main:has(.sf-add-bar) {
+	padding-bottom: 7rem;
+}
+:root:has(.sf-add-bar) {
+	--toast-bottom: 6rem;
+}
+@media (max-width: 720px) {
+	main:has(.sf-add-bar) {
+		padding-bottom: 8.5rem;
+	}
+	:root:has(.sf-add-bar) {
+		--toast-bottom: 7.5rem;
+	}
+}
+
 /* Phones: a sheet's tabs sit along the bottom, with the Roll switch above them. */
 @media (max-width: 640px) {
 	/* Doubled to win over each sheet's own .tabsRow. */

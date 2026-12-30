@@ -1,5 +1,5 @@
 import { AreaField, FieldGroup, ListRow, SelectField, TextField } from "./Fields";
-import { roman, uid, listOps } from "./actHelpers";
+import { pageLabel, uid, listOps } from "./actHelpers";
 import styles from "./Acts.module.css";
 
 // A choice the party faces, and the paths out of it. Each path can point at
@@ -42,7 +42,7 @@ export const OptionFields = ({
 								{acts.map((a, n) =>
 									a.id === actID ? null : (
 										<option key={a.id} value={a.id}>
-											Act {roman(n + 1)} · {a.title}
+											{pageLabel(a, n)} · {a.title}
 										</option>
 									),
 								)}

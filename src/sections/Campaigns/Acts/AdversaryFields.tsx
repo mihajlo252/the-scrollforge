@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { AreaField, FieldGroup, ListRow, NumField, SelectField, TextField } from "./Fields";
-import { DH_FEATURE_KINDS, DH_RANGES, DH_ROLES, DND_ABILITIES, adversaryPool, listOps, roman, toNum, uid } from "./actHelpers";
+import { DH_FEATURE_KINDS, DH_RANGES, DH_ROLES, DND_ABILITIES, adversaryPool, listOps, pageLabel, toNum, uid } from "./actHelpers";
 import campaignStyles from "../../../routeStyles/campaigns.module.css";
 import styles from "./Acts.module.css";
 
@@ -223,7 +223,7 @@ const PoolPicker = ({ pool, onPick }: { pool: ReturnType<typeof adversaryPool>; 
 			>
 				<option value="">Start from scratch</option>
 				{pool.map((g) => (
-					<optgroup key={g.act.id} label={`Act ${roman(g.i + 1)} · ${g.act.title}`}>
+					<optgroup key={g.act.id} label={`${pageLabel(g.act, g.i)} · ${g.act.title}`}>
 						{g.foes.map((m) => (
 							<option key={m.id} value={m.id}>
 								{m.name || "Unnamed adversary"}

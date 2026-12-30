@@ -1,8 +1,7 @@
 import { createLazyFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUserStore, useCampaignStore, useCharacterStore, useCampaignCacheStore } from "../../zustand/stores";
-import { CharacterCard } from "../../components/CharacterCard/CharacterCard";
-import { Heading, Icon } from "../../components/Primitives";
+import { Icon } from "../../components/Primitives";
 import { SortableGrid } from "../../components/SortableGrid/SortableGrid";
 import { getData } from "../../utilities/getData";
 import {
@@ -17,12 +16,11 @@ import {
 } from "../../utilities/campaigns";
 import { toast } from "../../utilities/toasterSonner";
 import { useLiveParty } from "../../hooks/useLiveParty";
-import { HeroVitals } from "../../sections/Campaigns/HeroVitals";
+import { PartyMember } from "../../sections/Campaigns/PartyMember";
 import {
 	ChronicleModal,
 	DeleteCampaignModal,
 	Emblems,
-	EmptyGroup,
 	HeroAvatar,
 	JoinModal,
 	Role,
@@ -215,22 +213,11 @@ function CampaignDetail() {
 		const c = charById.get(r.characterID);
 		if (!c) return null;
 		return (
-			<CharacterCard
+			<PartyMember
 				character={c}
-				tag={r.profileID === me ? "Your hero" : null}
-				onEnter={isDM ? viewCharacter : undefined}
-				actionLabel="View Scroll"
-				actionIcon="eye"
-				footer={
-					isDM ? (
-						<>
-							<HeroVitals character={c} />
-							<button type="button" className={styles.quiet} onClick={() => remove(r)}>
-								Remove from campaign
-							</button>
-						</>
-					) : null
-				}
+				mine={r.profileID === me}
+				onOpen={isDM ? () => viewCharacter(c) : undefined}
+				onRemove={isDM ? () => remove(r) : undefined}
 			/>
 		);
 	};
@@ -280,6 +267,39 @@ function CampaignDetail() {
 
 				<div className={styles.detGrid}>
 					<aside className={styles.aside}>
+						<div className={`frame ${styles.panel}`}>
+							<Corners />
+							<div className="card-hdr">
+								<div className="card-title">The Party</div>
+								<span className={`mono ${styles.count}`}>
+									{party.length} / {seats}
+								</span>
+							</div>
+							{!party.length ? (
+								<p className={styles.partyEmpty}>
+									{isDM
+										? "No heroes yet. Players find this campaign in Browse. Accept a request and their hero takes a seat here."
+										: "The GM hasn’t seated anyone yet."}
+								</p>
+							) : isDM ? (
+								<SortableGrid
+									items={party}
+									getId={(r) => r.id}
+									onReorder={(next) => setDragOrder(next.map((r) => r.id))}
+									onCommit={commitPartyOrder}
+									className={`${styles.sortList} ${styles.party}`}
+									itemClassName={styles.partyItem}
+									renderItem={(r) => partyCard(r)}
+								/>
+							) : (
+								<div className={styles.party}>
+									{party.map((r) => (
+										<div key={r.id}>{partyCard(r)}</div>
+									))}
+								</div>
+							)}
+						</div>
+
 						<div className={`frame ${styles.panel}`}>
 							<Corners />
 							<div className="card-hdr">
@@ -333,7 +353,7 @@ function CampaignDetail() {
 									</dd>
 									<dt className="caps">Seats</dt>
 									<dd>
-										<Emblems party={party} charById={charById} seats={seats} size={24} />
+										<Emblems party={party} charById={charById} seats={seats} size={20} />
 									</dd>
 								</dl>
 							</div>
@@ -478,48 +498,7 @@ function CampaignDetail() {
 						)}
 					</aside>
 
-					<section>
-						<div className={styles.partyHd}>
-							<Heading size={30} align="left">
-								The Party
-							</Heading>
-							<span className={`mono ${styles.count}`}>
-								{party.length} / {seats} seats
-							</span>
-						</div>
-						{party.length ? (
-							isDM ? (
-								<SortableGrid
-									items={party}
-									getId={(r) => r.id}
-									onReorder={(next) => setDragOrder(next.map((r) => r.id))}
-									onCommit={commitPartyOrder}
-									className={`${styles.sortList} ${styles.party}`}
-									itemClassName={styles.partyItem}
-									renderItem={(r) => partyCard(r)}
-								/>
-							) : (
-								<div className={styles.party}>
-									{party.map((r) => (
-										<div key={r.id} className={styles.partyItem}>
-											{partyCard(r)}
-										</div>
-									))}
-								</div>
-							)
-						) : (
-							<EmptyGroup
-								icon="users"
-								title="No heroes seated yet"
-								body={
-									isDM
-										? "Players find this campaign in Browse. Accept a request and their hero takes a seat here."
-										: "The GM hasn’t seated anyone yet."
-								}
-							/>
-						)}
-						<ActsSection campaign={campaign} isDM={isDM} canRead={role === "dm" || role === "player"} />
-					</section>
+					<ActsSection campaign={campaign} isDM={isDM} canRead={role === "dm" || role === "player"} />
 				</div>
 			</div>
 

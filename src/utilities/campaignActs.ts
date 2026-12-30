@@ -1,9 +1,10 @@
 import { supabase } from "../supabase/supabase";
 
-/* Data access for Campaign Acts (sql/add-campaign-acts.sql). The GM reads and
+/* Data access for Campaign Acts and GM notes (sql/add-campaign-acts.sql and
+ * sql/add-campaign-gm-notes.sql). The GM reads and
  * writes the table directly; RLS keeps everyone else out. Players read through
  * the get_revealed_campaign_acts RPC, which only returns revealed acts with
- * their revealed story modules. */
+ * their revealed story and table modules. */
 
 // GM only (RLS).
 export const getCampaignActs = async (campaignID: string): Promise<CampaignAct[]> => {
@@ -19,10 +20,11 @@ export const getRevealedActs = async (campaignID: string): Promise<CampaignAct[]
 	return (data ?? []) as CampaignAct[];
 };
 
-export const createAct = async (campaignID: string, title: string, summary: string, sortOrder: number): Promise<CampaignAct | null> => {
+export const createAct = async (campaignID: string, title: string, summary: string, sortOrder: number, kind: "act" | "note"): Promise<CampaignAct | null> => {
 	const { data, error } = await supabase
 		.from("campaignActs")
-		.insert({ campaignID, title, summary: summary || null, sortOrder })
+		// An act is the default, so acts still work where the notes script hasn't run.
+		.insert({ campaignID, title, summary: summary || null, sortOrder, ...(kind === "note" ? { kind } : {}) })
 		.select()
 		.single();
 	if (error) {
@@ -36,7 +38,7 @@ export const createAct = async (campaignID: string, title: string, summary: stri
 // doesn't error, it just matches no rows.
 export const updateAct = async (
 	id: string,
-	patch: Partial<Pick<CampaignAct, "title" | "summary" | "revealed" | "modules" | "sortOrder">>,
+	patch: Partial<Pick<CampaignAct, "title" | "summary" | "revealed" | "modules" | "sortOrder" | "kind">>,
 ): Promise<CampaignAct | null> => {
 	const { data, error } = await supabase.from("campaignActs").update(patch).eq("id", id).select();
 	if (error) {

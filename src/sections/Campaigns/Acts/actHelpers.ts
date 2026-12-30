@@ -2,13 +2,24 @@
 
 export const MODULE_TYPES: Record<ActModuleType, { label: string; icon: string; chip: string; blurb: string }> = {
 	story: { label: "Story", icon: "scroll", chip: "chip-gold", blurb: "Narration, scenes and lore to read or reveal." },
+	table: { label: "Table", icon: "table", chip: "", blurb: "Your own rows and columns, to read or to roll on." },
+	secret: { label: "Secret", icon: "key", chip: "", blurb: "What is really true, who knows, and how to find out." },
 	option: { label: "Option", icon: "fwd", chip: "chip-arcane", blurb: "A choice the party faces and where each path leads." },
 	adversary: { label: "Adversary", icon: "skull", chip: "chip-ember", blurb: "A foe's stat block, ready for the table." },
 	encounter: { label: "Encounter", icon: "sword", chip: "", blurb: "A scene with its objective and the adversaries in it." },
 	environment: { label: "Environment", icon: "hex", chip: "", blurb: "A place with its own features, hazards and dangers." },
 	event: { label: "Event", icon: "bolt", chip: "", blurb: "Something that happens, its outcomes and a countdown." },
 };
-export const MODULE_ORDER: ActModuleType[] = ["story", "option", "adversary", "encounter", "environment", "event"];
+export const MODULE_ORDER: ActModuleType[] = ["story", "table", "secret", "option", "adversary", "encounter", "environment", "event"];
+
+export const isNote = (act: CampaignAct) => act.kind === "note";
+
+// What a module type is called on a page: in GM notes, a Story is Lore.
+export const moduleMeta = (type: ActModuleType, act: CampaignAct) =>
+	type === "story" && isNote(act) ? { ...MODULE_TYPES.story, label: "Lore", blurb: "How the world works: places, history, beliefs." } : MODULE_TYPES[type];
+
+// Players can be shown these. (sql/add-campaign-gm-notes.sql decides what they get.)
+export const canReveal = (m: ActModule): m is StoryModule | TableModule => m.type === "story" || m.type === "table";
 
 export const DH_ROLES = ["Bruiser", "Horde", "Leader", "Minion", "Ranged", "Skulk", "Social", "Solo", "Standard", "Support"];
 export const DH_RANGES = ["Melee", "Very Close", "Close", "Far", "Very Far"];
@@ -42,28 +53,37 @@ export const roman = (n: number) => {
 	return out;
 };
 
-// "Act II" for the act at index 1 of the ordered list.
-export const actLabel = (acts: CampaignAct[], id: string) => {
-	const i = acts.findIndex((a) => a.id === id);
-	return i < 0 ? null : `Act ${roman(i + 1)}`;
-};
+// "Act II" for the act at index 1 of the ordered list, "GM notes" for a note.
+export const pageLabel = (act: CampaignAct, index: number) => (isNote(act) ? "GM notes" : `Act ${roman(index + 1)}`);
 
-// The GM's drag-and-drop order first, then creation time.
+// Acts, then notes (so an act's index is its number), each in the GM's
+// drag-and-drop order first, then creation time.
 export const sortActs = (acts: CampaignAct[]) =>
 	[...acts].sort((a, b) => {
+		if (isNote(a) !== isNote(b)) return isNote(a) ? 1 : -1;
 		const sa = a.sortOrder ?? Infinity;
 		const sb = b.sortOrder ?? Infinity;
 		if (sa !== sb) return sa - sb;
 		return a.created_at.localeCompare(b.created_at);
 	});
 
+// Puts a page after the others of its kind.
+export const nextOrder = (acts: CampaignAct[], kind: "act" | "note") =>
+	acts.reduce((max, a) => (isNote(a) === (kind === "note") ? Math.max(max, (a.sortOrder ?? -1) + 1) : max), 0);
+
 export const uid = () => crypto.randomUUID();
+
+export const newRow = (columns: number) => ({ id: uid(), cells: Array<string>(columns).fill("") });
 
 export const newModule = (type: ActModuleType, gamemode: string): ActModule => {
 	const id = uid();
 	switch (type) {
 		case "story":
 			return { id, type, title: "", body: "", revealed: false };
+		case "table":
+			return { id, type, title: "", columns: ["", ""], rows: [newRow(2), newRow(2), newRow(2)], rollable: false, revealed: false };
+		case "secret":
+			return { id, type, title: "", truth: "", knownBy: "", clues: [] };
 		case "option":
 			return { id, type, prompt: "", choices: [{ id: uid(), label: "", notes: "", leadsTo: null }] };
 		case "encounter":
@@ -128,7 +148,11 @@ export const newModule = (type: ActModuleType, gamemode: string): ActModule => {
 export const moduleTitle = (m: ActModule) => {
 	switch (m.type) {
 		case "story":
-			return m.title || "Untitled story";
+			return m.title || "Untitled";
+		case "table":
+			return m.title || "Untitled table";
+		case "secret":
+			return m.title || "Untitled secret";
 		case "option":
 			return m.prompt || "Untitled choice";
 		case "adversary":
@@ -142,11 +166,20 @@ export const moduleTitle = (m: ActModule) => {
 	}
 };
 
+const hasText = (row: TableModule["rows"][number]) => row.cells.some((c) => c?.trim());
+
+// What a module looks like when saved: a table drops the rows left empty.
+export const tidyModule = (m: ActModule): ActModule => (m.type === "table" ? { ...m, rows: m.rows.filter(hasText) } : m);
+
 // A module can be saved once it has its one required field.
 export const moduleIsValid = (m: ActModule) => {
 	switch (m.type) {
 		case "story":
 			return !!(m.title.trim() || m.body.trim());
+		case "table":
+			return !!m.title.trim() || m.rows.some(hasText);
+		case "secret":
+			return !!(m.title.trim() || m.truth.trim());
 		case "option":
 			return !!m.prompt.trim() && m.choices.some((c) => c.label.trim());
 		case "adversary":
