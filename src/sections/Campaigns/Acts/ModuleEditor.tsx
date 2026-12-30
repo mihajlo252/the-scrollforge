@@ -7,7 +7,9 @@ import { EnvironmentFields } from "./EnvironmentFields";
 import { EventFields } from "./EventFields";
 import { AreaField, TextField } from "./Fields";
 import { OptionFields } from "./OptionFields";
-import { MODULE_TYPES, adversaryPool, moduleIsValid } from "./actHelpers";
+import { SecretFields } from "./SecretFields";
+import { TableFields } from "./TableFields";
+import { adversaryPool, isNote, moduleIsValid, moduleMeta, tidyModule } from "./actHelpers";
 
 /* Popup for writing or editing one module of an act. Works on a draft copy;
  * nothing is saved until "Save". `module` null = closed. */
@@ -41,13 +43,13 @@ export const ModuleEditor = ({
 	}, [module]);
 
 	if (!draft) return null;
-	const meta = MODULE_TYPES[draft.type];
+	const meta = moduleMeta(draft.type, act);
 	const valid = moduleIsValid(draft);
 
 	const submit = async () => {
 		if (busy || !valid) return;
 		setBusy(true);
-		const ok = await onSave(draft);
+		const ok = await onSave(tidyModule(draft));
 		setBusy(false);
 		if (ok) onClose();
 	};
@@ -64,7 +66,7 @@ export const ModuleEditor = ({
 					{meta.blurb}
 				</span>
 			}
-			width={draft.type === "adversary" || draft.type === "environment" ? 720 : 620}
+			width={draft.type === "adversary" || draft.type === "environment" || draft.type === "table" ? 720 : 620}
 			footer={
 				<>
 					<button type="button" className="button button-ghost" onClick={onClose}>
@@ -83,7 +85,9 @@ export const ModuleEditor = ({
 					submit();
 				}}
 			>
-				{draft.type === "story" && <StoryFields module={draft} onChange={setDraft} />}
+				{draft.type === "story" && <StoryFields module={draft} onChange={setDraft} lore={isNote(act)} />}
+				{draft.type === "table" && <TableFields module={draft} onChange={setDraft} />}
+				{draft.type === "secret" && <SecretFields module={draft} onChange={setDraft} />}
 				{draft.type === "option" && <OptionFields module={draft} onChange={setDraft} acts={acts} actID={act.id} />}
 				{draft.type === "adversary" && (
 					<AdversaryFields module={draft} onChange={setDraft} pool={creating ? adversaryPool(acts) : undefined} />
@@ -96,34 +100,42 @@ export const ModuleEditor = ({
 	);
 };
 
-const StoryFields = ({ module, onChange }: { module: StoryModule; onChange: (m: StoryModule) => void }) => (
+const StoryFields = ({ module, onChange, lore }: { module: StoryModule; onChange: (m: StoryModule) => void; lore: boolean }) => (
 	<>
-		<TextField label="Title" value={module.title} placeholder="Arrival at Dusk" onChange={(title) => onChange({ ...module, title })} />
+		<TextField
+			label="Title"
+			value={module.title}
+			placeholder={lore ? "How Magic Works" : "Arrival at Dusk"}
+			onChange={(title) => onChange({ ...module, title })}
+		/>
 		<AreaField
-			label="Story"
+			label={lore ? "Lore" : "Story"}
 			rows={9}
 			value={module.body}
-			placeholder="The mill is already burning when the party crests the hill…"
-			hint="Hidden from players until you reveal this story and its act."
+			placeholder={lore ? "Every spell leaves a trace of ash, and the Wardens can read it…" : "The mill is already burning when the party crests the hill…"}
+			hint={`Hidden from players until you reveal this and its ${lore ? "note" : "act"}.`}
 			onChange={(body) => onChange({ ...module, body })}
 		/>
 	</>
 );
 
-/* Title + summary of an act, for creating a new one or editing an existing one. */
+/* Title + summary of an act or a page of GM notes, for creating a new one or editing an existing one. */
 export const ActDetailsModal = ({
 	open,
 	act,
+	kind = "act",
 	campaign,
 	onClose,
 	onSave,
 }: {
 	open: boolean;
+	kind?: "act" | "note";
 	act: CampaignAct | null;
 	campaign: Campaign;
 	onClose: () => void;
 	onSave: (title: string, summary: string) => Promise<boolean>;
 }) => {
+	const noun = kind === "note" ? "Note" : "Act";
 	const [title, setTitle] = useState("");
 	const [summary, setSummary] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -150,7 +162,7 @@ export const ActDetailsModal = ({
 			open={open}
 			onClose={onClose}
 			eyebrow={campaign.name}
-			title={act ? "Edit Act" : "New Act"}
+			title={act ? `Edit ${noun}` : `New ${noun}`}
 			width={600}
 			footer={
 				<>
@@ -159,7 +171,7 @@ export const ActDetailsModal = ({
 					</button>
 					<button type="button" className="button button-primary" disabled={disabled} onClick={submit}>
 						<Icon name="check" size={14} />
-						{act ? "Save Act" : "Create Act"}
+						{act ? `Save ${noun}` : `Create ${noun}`}
 					</button>
 				</>
 			}
@@ -170,14 +182,14 @@ export const ActDetailsModal = ({
 					submit();
 				}}
 			>
-				<TextField label="Title" value={title} placeholder="The Burning Mill" onChange={setTitle} />
+				<TextField label="Title" value={title} placeholder={kind === "note" ? "How the World Works" : "The Burning Mill"} onChange={setTitle} />
 				<AreaField
 					label="Summary"
 					optional
 					rows={4}
 					value={summary}
-					placeholder="What this part of the story is about, in a few lines."
-					hint="Players see the title and summary once you reveal the act."
+					placeholder={kind === "note" ? "What these notes cover, in a few lines." : "What this part of the story is about, in a few lines."}
+					hint={`Players see the title and summary once you reveal the ${noun.toLowerCase()}.`}
 					onChange={setSummary}
 				/>
 			</form>

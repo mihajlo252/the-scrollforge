@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Icon } from "../../../components/Primitives";
 import { AreaField, FieldGroup, TextField } from "./Fields";
-import { adversaryIndex, adversaryPool, listOps, roman } from "./actHelpers";
+import { adversaryIndex, adversaryPool, listOps, pageLabel } from "./actHelpers";
 import styles from "./Acts.module.css";
 
-// A scene and who's in it. Adversaries come from any act's Adversary modules.
+// A scene and who's in it. Adversaries come from any act's or note's Adversary modules.
 export const EncounterFields = ({
 	module,
 	onChange,
@@ -47,7 +47,7 @@ export const EncounterFields = ({
 			<FieldGroup title="Adversaries">
 				{module.adversaries.length === 0 && (
 					<p className={styles.groupEmpty}>
-						{index.size ? "Add adversaries from any act's Adversary modules." : "Write an Adversary module first, then add it here."}
+						{index.size ? "Add adversaries from any act's or note's Adversary modules." : "Write an Adversary module first, then add it here."}
 					</p>
 				)}
 				{module.adversaries.map((a, i) => {
@@ -56,7 +56,7 @@ export const EncounterFields = ({
 						<div key={a.moduleID} className={styles.foeRow}>
 							<div className={styles.foeName}>
 								{ref ? ref.module.name || "Unnamed adversary" : <span className={styles.missing}>Missing adversary</span>}
-								{ref && <span className={styles.foeAct}>Act {roman(ref.actIndex + 1)}</span>}
+								{ref && <span className={styles.foeAct}>{pageLabel(ref.act, ref.actIndex)}</span>}
 							</div>
 							<div className={styles.stepper}>
 								<button
@@ -84,7 +84,7 @@ export const EncounterFields = ({
 						<select className="select" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Choose an adversary">
 							<option value="">Choose an adversary…</option>
 							{available.map((g) => (
-								<optgroup key={g.act.id} label={`Act ${roman(g.i + 1)} · ${g.act.title}`}>
+								<optgroup key={g.act.id} label={`${pageLabel(g.act, g.i)} · ${g.act.title}`}>
 									{g.foes.map((m) => (
 										<option key={m.id} value={m.id}>
 											{m.name || "Unnamed adversary"}

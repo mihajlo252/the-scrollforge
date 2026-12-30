@@ -200,6 +200,18 @@ export const Icon = ({
 				<path d="M21 3v5h-5" />
 			</>
 		),
+		table: (
+			<>
+				<rect x="3" y="4" width="18" height="16" rx="1.5" />
+				<path d="M3 9.5h18M3 14.75h18M9.5 9.5V20" />
+			</>
+		),
+		key: (
+			<>
+				<circle cx="8" cy="15.5" r="4.5" />
+				<path d="M11.2 12.3L20 3.5M16 7.5l3 3M13.5 10l2 2" />
+			</>
+		),
 		info: (
 			<>
 				<circle cx="12" cy="12" r="9" />

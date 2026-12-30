@@ -70,19 +70,6 @@
 	padding: 0.5rem;
 }
 
-.portrait[data-clickable] {
+.portrait {
 	cursor: pointer;
-}
-
-/* "Your hero" style label pinned to the portrait. */
-.tag {
-	position: absolute;
-	bottom: 10px;
-	left: 10px;
-	z-index: 2;
-	padding: 3px 9px;
-	background: var(--gold);
-	color: #1a140a;
-	font-size: 12px;
-	border-radius: 2px;
 }

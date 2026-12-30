@@ -1,6 +1,7 @@
 -- Campaign Acts: the GM's prepared story for a campaign. Run by hand in the
 -- Supabase SQL editor AFTER sql/add-campaigns-rls.sql (it uses that file's
--- is_campaign_dm / is_campaign_member helpers). Safe to re-run.
+-- is_campaign_dm / is_campaign_member helpers). Safe to re-run,
+-- but then run sql/add-campaign-gm-notes.sql again after it.
 --
 -- An Act is an ordered list of modules (story, option, adversary, encounter)
 -- kept in the `modules` jsonb array, the same way inventories live on

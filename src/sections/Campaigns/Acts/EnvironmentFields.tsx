@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Icon } from "../../../components/Primitives";
 import { AreaField, FieldGroup, ListRow, NumField, SelectField, TextField } from "./Fields";
-import { DH_ENVIRONMENT_KINDS, DH_FEATURE_KINDS, adversaryIndex, adversaryPool, listOps, roman, toNum, uid } from "./actHelpers";
+import { DH_ENVIRONMENT_KINDS, DH_FEATURE_KINDS, adversaryIndex, adversaryPool, listOps, pageLabel, toNum, uid } from "./actHelpers";
 import styles from "./Acts.module.css";
 
 // A place: name and description are shared, the stat block follows the
@@ -159,7 +159,7 @@ const PotentialAdversaries = ({ ids, acts, onChange }: { ids: string[]; acts: Ca
 					<div key={id} className={styles.foeRow}>
 						<div className={styles.foeName}>
 							{ref ? ref.module.name || "Unnamed adversary" : <span className={styles.missing}>Missing adversary</span>}
-							{ref && <span className={styles.foeAct}>Act {roman(ref.actIndex + 1)}</span>}
+							{ref && <span className={styles.foeAct}>{pageLabel(ref.act, ref.actIndex)}</span>}
 						</div>
 						<button
 							type="button"
@@ -178,7 +178,7 @@ const PotentialAdversaries = ({ ids, acts, onChange }: { ids: string[]; acts: Ca
 					<select className="select" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Choose an adversary">
 						<option value="">Choose an adversary…</option>
 						{available.map((g) => (
-							<optgroup key={g.act.id} label={`Act ${roman(g.i + 1)} · ${g.act.title}`}>
+							<optgroup key={g.act.id} label={`${pageLabel(g.act, g.i)} · ${g.act.title}`}>
 								{g.foes.map((m) => (
 									<option key={m.id} value={m.id}>
 										{m.name || "Unnamed adversary"}

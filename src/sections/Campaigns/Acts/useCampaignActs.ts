@@ -2,14 +2,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 import { createAct, deleteAct, getCampaignActs, getRevealedActs, saveActOrder, updateAct } from "../../../utilities/campaignActs";
 import { toast } from "../../../utilities/toasterSonner";
-import { sortActs } from "./actHelpers";
+import { nextOrder, sortActs } from "./actHelpers";
 
 type ActPatch = Parameters<typeof updateAct>[1];
 
 // Quiet period before table-side marks (HP, stress, countdowns) are written.
 const TRACK_SAVE_DELAY = 700;
 
-/* A campaign's acts plus the GM's write actions. The GM loads every act; a
+/* A campaign's acts and GM notes (acts first) plus the GM's write actions. The GM loads every act; a
  * player only gets the revealed ones. Writes update the cached list straight
  * away and roll back if Supabase refuses them. */
 export function useCampaignActs(campaignID: string | undefined, isDM: boolean) {
@@ -52,10 +52,10 @@ export function useCampaignActs(campaignID: string | undefined, isDM: boolean) {
 		[],
 	);
 
-	const add = async (title: string, summary: string) => {
-		const act = await createAct(campaignID!, title, summary, acts.length);
+	const add = async (title: string, summary: string, kind: "act" | "note" = "act") => {
+		const act = await createAct(campaignID!, title, summary, nextOrder(acts, kind), kind);
 		if (!act) {
-			toast({ style: "frame button-primary", message: "Couldn't create the act." });
+			toast({ style: "frame button-primary", message: `Couldn't create the ${kind}.` });
 			return null;
 		}
 		setActs((list) => [...list, act]);
@@ -68,7 +68,7 @@ export function useCampaignActs(campaignID: string | undefined, isDM: boolean) {
 		const saved = await updateAct(id, patch);
 		if (!saved) {
 			qc.setQueryData(key, before);
-			toast({ style: "frame button-primary", message: "Couldn't save the act." });
+			toast({ style: "frame button-primary", message: "Couldn't save your changes." });
 			return false;
 		}
 		// Keep the local copy rather than the response: tracker marks made
@@ -79,7 +79,7 @@ export function useCampaignActs(campaignID: string | undefined, isDM: boolean) {
 	const remove = async (id: string) => {
 		const ok = await deleteAct(id);
 		if (!ok) {
-			toast({ style: "frame button-primary", message: "Couldn't delete the act." });
+			toast({ style: "frame button-primary", message: "Couldn't delete it." });
 			return false;
 		}
 		setActs((list) => list.filter((a) => a.id !== id));
@@ -99,8 +99,10 @@ export function useCampaignActs(campaignID: string | undefined, isDM: boolean) {
 		);
 	};
 
+	// `ordered` is all the acts, or all the notes.
 	const reorder = (ordered: CampaignAct[]) => {
-		setActs(() => ordered.map((a, i) => ({ ...a, sortOrder: i })));
+		const at = new Map(ordered.map((a, i) => [a.id, i]));
+		setActs((list) => list.map((a) => ({ ...a, sortOrder: at.get(a.id) ?? a.sortOrder })));
 		saveActOrder(ordered);
 	};
 

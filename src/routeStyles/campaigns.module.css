@@ -763,7 +763,7 @@
 }
 .detGrid {
 	display: grid;
-	grid-template-columns: 400px minmax(0, 1fr);
+	grid-template-columns: 360px minmax(0, 1fr);
 	gap: 32px;
 	padding-top: 24px;
 	align-items: start;
@@ -947,13 +947,129 @@
 	margin-bottom: 16px;
 	gap: 12px;
 }
-.party {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-	gap: 16px;
+.partyEmpty {
+	margin: 0;
+	padding: 16px 14px;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--ink-dim);
 }
-.partyItem {
+
+/* The party: small cards in the side column (PartyMember.tsx). Doubled to win
+   over .sortList. */
+.party.party {
 	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px;
+}
+/* The drag grip (SortableGrid), sized for these cards. */
+.partyItem > button:first-child {
+	top: 17px;
+	left: 5px;
+	width: 26px;
+	border-color: transparent;
+	background: none;
+}
+.member {
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: var(--bg-2);
+	transition: border-color 0.15s ease;
+}
+.member[data-gm]:hover {
+	border-color: var(--gold-deep);
+}
+.memberRow {
+	display: flex;
+	align-items: center;
+}
+.memberMain {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	background: none;
+	border: 0;
+	border-radius: 6px;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.memberMain {
+	padding-left: 34px; /* room for the drag grip */
+	cursor: pointer;
+}
+.memberText {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+.memberTop {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+.memberName {
+	font-size: 19px;
+	line-height: 1.1;
+	color: var(--text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.memberLv {
+	flex-shrink: 0;
+	font-size: 12px;
+	color: var(--gold-2);
+}
+.memberJob {
+	font-size: 13px;
+	line-height: 1.3;
+	color: var(--ink-dim);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.memberHP {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12.5px;
+	color: var(--text);
+	& > :first-child {
+		flex: 1;
+	}
+}
+.memberMore {
+	flex-shrink: 0;
+	margin-right: 8px;
+	& svg {
+		transition: transform 0.2s ease;
+	}
+	&[data-open] svg {
+		transform: rotate(90deg);
+	}
+}
+.memberBody {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px 12px;
+	border-top: 1px dashed var(--rule);
+}
+.memberActions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	& .quiet {
+		margin: 0;
+	}
 }
 .quiet {
 	display: block;
@@ -987,20 +1103,16 @@
 	.detSigil :global(.display) {
 		font-size: 38px;
 	}
-	/* The 400px sidebar leaves too little room for the party, so stack: the
-	   Chronicle / requests / your-heroes panels share a row above the party. */
+	/* A narrower side column, so the party stays beside the story. */
 	.detGrid {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 24px;
+		grid-template-columns: 300px minmax(0, 1fr);
+		gap: 20px;
 	}
-	.aside {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-		align-items: start;
-		gap: 16px;
+	.reqBot {
+		flex-wrap: wrap;
 	}
-	.party {
-		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	.dl {
+		column-gap: 10px;
 	}
 }
 
@@ -1155,9 +1267,6 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-	}
-	.party {
-		grid-template-columns: minmax(0, 1fr);
 	}
 	.partyHd {
 		flex-wrap: wrap;
